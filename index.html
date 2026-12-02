@@ -127,10 +127,10 @@ select{width:100%;appearance:none;-webkit-appearance:none;border-radius:14px;bor
 .session .aura i:nth-child(2){background:radial-gradient(circle,rgba(159,178,196,.22),transparent 65%)}
 .session .line{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sbar .end{margin-left:auto}
-.viewport{position:relative;flex:1;overflow:hidden;max-width:900px;width:100%;margin:0 auto;
+.viewport{position:relative;flex:1;overflow:hidden;touch-action:none;max-width:900px;width:100%;margin:0 auto;
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 20%,#000 72%,transparent);mask-image:linear-gradient(180deg,transparent,#000 20%,#000 72%,transparent)}
 .lines{position:absolute;left:0;right:0;top:0;padding:0 8px;transition:transform .55s cubic-bezier(.22,.8,.24,1);will-change:transform}
-.sec-label{font:600 11px/1 var(--display);letter-spacing:.22em;text-transform:uppercase;color:var(--dusk);margin:30px 0 10px}
+.sec-label{font:600 11px/1 var(--display);letter-spacing:.22em;text-transform:uppercase;color:var(--mist);margin:30px 0 10px}
 .line{margin:0;padding:9px 0;font:600 clamp(24px,4.6vw,44px)/1.2 var(--display);color:var(--faint);transition:color .45s,opacity .45s,filter .45s,transform .45s;transform-origin:left center;text-wrap:balance;cursor:pointer}
 .line.next{color:rgba(237,232,220,.55);filter:blur(.6px)}
 .line.past{opacity:.35}
@@ -163,17 +163,86 @@ select{width:100%;appearance:none;-webkit-appearance:none;border-radius:14px;bor
 .barc .ch{font:700 16px/1 var(--display);color:var(--cream)}
 .barc svg{display:block;width:100%;height:64px;margin-top:6px}
 .barc .nn{font:500 11px/1.35 var(--body);color:var(--muted);margin-top:4px;min-height:15px;word-break:break-word}
-@media (prefers-reduced-motion:reduce){.aura i{animation:none}.lines,.line{transition:none}}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--glass-edge);background:rgba(19,20,24,.5)}
+.seg button{flex:1;appearance:none;border:0;border-radius:999px;padding:11px 8px;min-height:44px;cursor:pointer;background:none;color:var(--muted);font:600 12px/1.1 var(--display);letter-spacing:.03em;transition:background .25s,color .25s}
+.seg button[aria-pressed="true"]{color:var(--anthracite);background:linear-gradient(180deg,var(--offwhite) 0%,var(--chrome) 46%,#8d98a6 52%,#c9d1d9 100%);box-shadow:inset 0 1px 0 rgba(242,241,236,.8)}
+
+/* silver veil (silberner Schleier): a soft drifting haze between background and content */
+.aura .veil{position:absolute;inset:-20%;border-radius:0;filter:blur(40px);opacity:1;animation:veil 38s ease-in-out infinite alternate;
+  background:radial-gradient(60% 40% at 30% 40%,rgba(200,206,214,.10),transparent 70%),radial-gradient(50% 35% at 70% 65%,rgba(200,206,214,.08),transparent 70%),linear-gradient(115deg,transparent 30%,rgba(200,206,214,.06) 50%,transparent 70%)}
+@keyframes veil{to{transform:translate3d(-4vmax,3vmax,0) rotate(4deg) scale(1.06)}}
+
+/* home: Sangan the being, one question at a time */
+.hello{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:min(6vh,48px);min-height:calc(100svh - 120px)}
+.being{position:relative;width:min(56vw,230px);aspect-ratio:1;margin-bottom:6px;--kick:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.being .halo{position:absolute;inset:-22%;border-radius:50%;filter:blur(26px);opacity:.75;
+  background:conic-gradient(from 0deg,rgba(200,206,214,.0),rgba(200,206,214,.30),rgba(159,178,196,.12),rgba(139,128,166,.22),rgba(200,206,214,.28),rgba(200,206,214,.0));animation:spin 30s linear infinite}
+.being .body{position:absolute;inset:0;transform:scale(calc(1 + var(--kick)*.045));transition:transform .08s}
+.being .breath{position:absolute;inset:0;animation:breathe 5.2s ease-in-out infinite}
+.being svg{width:100%;height:100%;display:block;overflow:visible}
+.being .eye{transform-box:fill-box;transform-origin:center;animation:blink 6.5s infinite}
+.being .shadow{position:absolute;left:18%;right:18%;bottom:-9%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(159,178,196,.32),transparent);filter:blur(6px);animation:breathe-s 5.2s ease-in-out infinite}
+.being.listen .halo{opacity:1;filter:blur(20px)}
+.being.talk .breath{animation:talk .5s ease-out,breathe 5.2s ease-in-out .5s infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.025)}}
+@keyframes breathe-s{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.9);opacity:.6}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+@keyframes talk{0%{transform:scale(1)}35%{transform:scale(1.06,0.95)}70%{transform:scale(.98,1.03)}100%{transform:scale(1)}}
+.say{font:700 clamp(22px,6vw,32px)/1.2 var(--display);margin:6px 0 0;max-width:22ch;text-wrap:balance}
+.saysub{margin:0;color:var(--muted);font-size:14px;max-width:34ch}
+.answers{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;margin-top:14px}
+.ans{appearance:none;cursor:pointer;width:100%;text-align:left;color:var(--cream);padding:14px 18px;border-radius:var(--radius);display:flex;flex-direction:column;gap:3px;min-height:56px;transition:transform .15s,box-shadow .3s}
+.ans b{font:700 15px/1.2 var(--display)}
+.ans span{font:500 13px/1.35 var(--body);color:var(--muted)}
+.ans:active{transform:scale(.98)}
+.ans:hover{box-shadow:inset 0 1px 0 rgba(242,241,236,.18),0 0 24px rgba(159,178,196,.18),0 20px 40px -20px rgba(0,0,0,.6)}
+.answers .btn.big{margin-top:4px}
+.answers textarea{min-height:180px}
+.emerge{animation:emerge .5s ease-out both}
+.emerge>*{animation:emerge .55s ease-out both}
+.emerge>*:nth-child(2){animation-delay:.06s}.emerge>*:nth-child(3){animation-delay:.12s}.emerge>*:nth-child(4){animation-delay:.18s}.emerge>*:nth-child(5){animation-delay:.24s}.emerge>*:nth-child(6){animation-delay:.3s}
+@keyframes emerge{from{opacity:0;filter:blur(10px);transform:translateY(6px)}to{opacity:1;filter:blur(0);transform:none}}
+.homenav{display:flex;justify-content:space-between;width:100%;max-width:420px;margin-top:auto;padding-top:22px}
+.navlink{appearance:none;border:0;background:none;color:var(--muted);font:600 12px/1 var(--display);letter-spacing:.05em;padding:12px 6px;min-height:44px;cursor:pointer}
+.navlink:hover{color:var(--cream)}
+@media (prefers-reduced-motion:reduce){.aura i{animation:none}.lines,.line{transition:none}.being .halo,.being .breath,.being .shadow{animation:none}.being .eye{animation:none}}
 </style>
 
-<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i><i class="veil"></i></div>
 <div class="wrap" id="setup">
   <header>
-    <div><h1 class="logo chrome-text">SANGAN</h1><div class="tag" id="progTag">Your music programs</div></div>
-    <button class="back" id="backBtn" hidden>‹ Programs</button>
+    <div><h1 class="logo chrome-text">SANGAN</h1><div class="tag" id="progTag"></div></div>
+    <button class="back" id="backBtn" hidden>‹ Home</button>
   </header>
 
-  <section class="progs" id="home" aria-label="Programs">
+  <section class="hello" id="hello" aria-label="Home">
+    <div class="being" id="being" aria-hidden="true">
+      <div class="halo"></div><div class="shadow"></div>
+      <div class="body"><div class="breath"><svg viewBox="0 0 200 200">
+        <defs>
+          <radialGradient id="bgG" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#F2F1EC"/><stop offset=".16" stop-color="#d6dce2"/><stop offset=".42" stop-color="#9FB2C4"/><stop offset=".7" stop-color="#5d6f84"/><stop offset="1" stop-color="#262b36"/></radialGradient>
+          <radialGradient id="bgShade" cx="50%" cy="92%" r="60%"><stop offset="0" stop-color="#8B80A6" stop-opacity=".55"/><stop offset="1" stop-color="#2E2940" stop-opacity="0"/></radialGradient>
+          <radialGradient id="bgMilk" cx="50%" cy="58%" r="50%"><stop offset="0" stop-color="#EDE8DC" stop-opacity=".45"/><stop offset=".6" stop-color="#EDE8DC" stop-opacity=".08"/><stop offset="1" stop-color="#EDE8DC" stop-opacity="0"/></radialGradient>
+          <filter id="bgSoft"><feGaussianBlur stdDeviation="2.4"/></filter>
+        </defs>
+        <circle cx="100" cy="100" r="74" fill="url(#bgG)"/>
+        <circle cx="100" cy="100" r="74" fill="url(#bgShade)"/>
+        <circle cx="100" cy="108" r="52" fill="url(#bgMilk)"/>
+        <ellipse cx="74" cy="60" rx="30" ry="15" fill="#F2F1EC" opacity=".8" transform="rotate(-28 74 60)" filter="url(#bgSoft)"/>
+        <circle cx="132" cy="140" r="5" fill="#F2F1EC" opacity=".35" filter="url(#bgSoft)"/>
+        <rect class="eye" x="80" y="96" width="9" height="20" rx="4.5" fill="#1F2126" opacity=".78"/>
+        <rect class="eye" x="111" y="96" width="9" height="20" rx="4.5" fill="#1F2126" opacity=".78"/>
+        <circle cx="100" cy="100" r="73.5" fill="none" stroke="#F2F1EC" stroke-opacity=".28" stroke-width="1.2"/>
+      </svg></div></div>
+    </div>
+    <h2 class="say" id="say"></h2>
+    <p class="saysub" id="saySub"></p>
+    <div class="answers" id="answers"></div>
+    <div class="homenav"><button class="navlink" id="stepBack" type="button">‹ Back</button><button class="navlink" id="showAll" type="button">Show everything</button></div>
+  </section>
+
+  <section class="progs" id="progs" aria-label="Programs">
     <button class="glass prog" data-go="session"><div class="orb"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg></div><b>Lyrics session</b><span>Sing your lyrics over any beat in the room. The words follow your voice.</span></button>
     <button class="glass prog" data-go="free"><div class="orb"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><b>Freestyle</b><span>Just play or rap. Sangan records the jam and writes it down as notes.</span></button>
     <button class="glass prog" data-go="beats"><div class="orb"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></div><b>Find a beat</b><span>Search type beats and free instrumentals by genre, mood or artist.</span></button>
@@ -249,7 +318,11 @@ select{width:100%;appearance:none;-webkit-appearance:none;border-radius:14px;bor
     <div class="row"><label class="cap" for="lyrics">Your lyrics</label><button class="btn ghost" id="clearLyrics" style="padding:7px 12px;font-size:11px">New song</button></div>
     <div class="findrow"><input class="titlein" id="songTitle" placeholder="Song title" autocomplete="off"><button class="btn ghost" id="saveSong" type="button">Save song</button></div>
     <textarea id="lyrics" spellcheck="false"></textarea>
-    <p class="hint">Sangan gives each line its beats by how many syllables it has. Leave the box empty to start a freestyle. Section tags like <b>[Verse]</b> or <b>[Hook]</b> go on their own line.</p>
+    <p class="hint">Section tags like <b>[Verse]</b> or <b>[Hook]</b> go on their own line. End a line with <b>[x2]</b> to repeat it, or with <b>[2]</b>, <b>[1/2]</b> to fix its length in bars for Beat mode.</p>
+    <div><div class="cap" style="margin-bottom:8px">Lyrics follow</div>
+      <div class="seg" id="modeSeg" role="group" aria-label="Lyrics follow"><button type="button" data-m="voice">Your voice</button><button type="button" data-m="beat">The beat</button><button type="button" data-m="tap">Your taps</button></div>
+      <p class="hint" id="modeHint" style="margin-top:8px"></p>
+      <p class="hint" style="margin-top:4px">Any mode: tap the screen or press a Bluetooth foot pedal for the next line, swipe back for the previous one. Headphones or singing close to the mic help Sangan hear you over the beat.</p></div>
   </section>
 
   <button class="btn big" id="startBtn" disabled>Start session</button>
@@ -258,7 +331,7 @@ select{width:100%;appearance:none;-webkit-appearance:none;border-radius:14px;bor
 </div>
 
 <div class="session" id="session" hidden>
-  <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="aura" aria-hidden="true"><i></i><i></i><i></i><i class="veil"></i></div>
   <div class="sbar">
     <span class="pill" id="sBpm">– BPM</span>
     <span class="pill" id="sBar">Bar –</span>
@@ -311,7 +384,7 @@ class Resampler{
 /* Feature stream: onset flux per 23 ms frame, and a fingerprint (chroma + normalized onset) per 46 ms. */
 class Feat{
   constructor(){this.q=new Float32Array(1<<15);this.qn=0;this.re=new Float32Array(N);this.im=new Float32Array(N);this.prev=new Float32Array(NB);
-    this.flux=[];this.low=[];this.voc=[];this.nf=0;this.cap=2048;this.C=new Float32Array(12*this.cap);this.On=new Float32Array(this.cap);this.Rms=new Float32Array(this.cap);
+    this.flux=[];this.low=[];this.voc=[];this.vfl=[];this.nf=0;this.cap=2048;this.C=new Float32Array(12*this.cap);this.On=new Float32Array(this.cap);this.Rms=new Float32Array(this.cap);
     this.raw=[];this.nfp=0;this.pc=new Float32Array(12);this.pf=0;this.pr=0;}
   push(x){if(this.qn+x.length>this.q.length){const nq=new Float32Array(Math.max(this.q.length*2,this.qn+x.length));nq.set(this.q.subarray(0,this.qn));this.q=nq;}
     this.q.set(x,this.qn);this.qn+=x.length;let rp=0;while(this.qn-rp>=N){this.frame(rp);rp+=HOP;}
@@ -319,9 +392,9 @@ class Feat{
   frame(off){const q=this.q,re=this.re,im=this.im;let e=0;
     for(let i=0;i<N;i++){const v=q[off+i];e+=v*v;re[i]=v*WIN[i];im[i]=0;}
     fft(re,im);let fl=0,lo=0;const c=this.pc,prev=this.prev;
-    let ve=0;for(let k=1;k<NB;k++){const m=Math.sqrt(re[k]*re[k]+im[k]*im[k]);if(k>=23&&k<=325)ve+=m*m;const l=Math.log1p(m*4);
+    let ve=0,lg=0,am=0;for(let k=1;k<NB;k++){const m=Math.sqrt(re[k]*re[k]+im[k]*im[k]);if(k>=23&&k<=325){ve+=m*m;lg+=Math.log(m+1e-7);am+=m;}const l=Math.log1p(m*4);
       if(k>=2&&k<=400){const d=l-prev[k];if(d>0){fl+=d;if(k<=15)lo+=d;}}prev[k]=l;const p=PC[k];if(p>=0)c[p]+=m;}
-    this.flux.push(fl);this.low.push(lo);this.voc.push(10*Math.log10(ve+1e-9));if(fl>this.pf)this.pf=fl;this.pr+=Math.sqrt(e/N);
+    this.flux.push(fl);this.low.push(lo);this.voc.push(10*Math.log10(ve+1e-9));this.vfl.push(Math.exp(lg/303)/(am/303+1e-7));if(fl>this.pf)this.pf=fl;this.pr+=Math.sqrt(e/N);
     this.nf++;if((this.nf&1)===0)this.emit();}
   emit(){const j=this.nfp;if(j>=this.cap){this.cap*=2;const C=new Float32Array(12*this.cap);C.set(this.C);this.C=C;const O=new Float32Array(this.cap);O.set(this.On);this.On=O;const R=new Float32Array(this.cap);R.set(this.Rms);this.Rms=R;}
     const c=this.pc;let mean=0;for(let i=0;i<12;i++)mean+=c[i];mean/=12;let n2=0;for(let i=0;i<12;i++){const v=c[i]-mean;n2+=v*v;}const nrm=Math.sqrt(n2);
@@ -381,8 +454,15 @@ function renderSongs(){const box=$("#songs");box.textContent="";$("#libWrap").hi
 renderSongs();
 $("#saveSong").onclick=()=>{if(!ta.value.trim()){ta.focus();return;}if(saveSong(false)){$("#saveSong").textContent="Saved";setTimeout(()=>$("#saveSong").textContent="Save song",1500);}};
 $("#clearLyrics").onclick=()=>{if(ta.value.trim()&&stitle.value.trim())saveSong(true);ta.value="";stitle.value="";curSong=null;storeSongs();renderSongs();ta.oninput();ta.focus();};
-function parse(t){const out=[];let sec=null,first=true;for(const raw of t.split(/\r?\n/)){const l=raw.trim();if(!l)continue;const m=l.match(/^\[(.+)\]$/);
-  if(m){sec=m[1].trim();first=true;continue;}out.push({text:l,sec,secStart:first&&!!sec});first=false;}return out;}
+/* Lines can end with markers: [x2] repeats the line, [1/2] [1] [2] [4] (or "[2 bars]") fixes its length in bars for Beat mode. */
+const MARK=/\s*\[\s*(x\s*\d+|\d+\s*\/\s*\d+|½|\d+(?:[.,]\d+)?)\s*(?:bars?|takte?)?\s*\]\s*$/i;
+function parse(t){const out=[];let sec=null,first=true;for(const raw of t.split(/\r?\n/)){let l=raw.trim();if(!l)continue;const m=l.match(/^\[(.+)\]$/);
+  if(m&&!MARK.test(" "+l)){sec=m[1].trim();first=true;continue;}
+  let rep=1,bars=null,k;while(l&&(k=l.match(MARK))){const v=k[1].replace(/\s/g,"").replace(",",".");
+    if(/^x/i.test(v))rep=clamp(parseInt(v.slice(1))||1,1,8);else if(v==="½")bars=0.5;else if(v.includes("/")){const [a,b]=v.split("/").map(Number);bars=b?a/b:null;}else bars=+v;
+    l=l.slice(0,k.index).trim();}
+  if(!l)continue;if(bars!=null)bars=clamp(bars,0.25,16);
+  for(let r=0;r<rep;r++){out.push({text:l,sec,secStart:first&&!!sec,bars});first=false;}}return out;}
 
 /* ================= Find lyrics (LRCLIB, a free public lyrics database) ================= */
 const fmsg=t=>{const m=$("#findMsg");m.textContent=t||"";m.hidden=!t;};
@@ -435,10 +515,10 @@ const T={on:false,ready:false,ctx:null,stream:null,an:null,live:null,rs:null,tot
     let r=0;for(let j=Math.max(0,n-20);j<n;j++)r+=live.Rms[j];r/=Math.min(20,n)||1;this.level=20*Math.log10(r+1e-9);
     const quiet=this.level<-58||(this.music!=null&&this.level<this.music-((session&&!session.armed)?24:14));
     if(quiet)this.soundFrom=n;
-    if(session&&this.fa!==undefined){if(session.armed)checkVoice();else if(!session.free)followVoice();}
+    if(session){if(session.armed){if(session.mode!=="tap")checkVoice();}else if(!session.free&&session.mode==="beat")followVoice();}
     const fl=live.flux,nf=fl.length,clk=f=>this.t0+(f*HOP+N/2)/SR;
     if(quiet){if(this.ready){this.bad++;if(this.bad>=2){this.fbeat=this.beats();this.ready=false;this.fa=null;this.music=null;
-        this.msg("Music stopped",session?"Lyrics paused. They carry on when the music comes back.":"Play something to recognize the rhythm again.");updateUI();}}
+        this.msg("Music stopped",session?(session.mode==="beat"?"Lyrics paused. They carry on when the music comes back.":"Lyrics keep following you."):"Play something to recognize the rhythm again.");updateUI();}}
       else if(!this.ready)this.msg("Listening…","It's quiet. Play music on a speaker near this device.");return;}
     const sf=this.soundFrom*2,avail=nf-sf;
     if(avail<250){if(!this.ready)this.msg("Hearing music…","Recognizing the rhythm. About "+Math.max(1,Math.ceil((250-avail)*HOP/SR))+" s.");return;}
@@ -448,7 +528,7 @@ const T={on:false,ready:false,ctx:null,stream:null,an:null,live:null,rs:null,tot
     this.bad=0;const P=est.P;let lb=est.phase;while(lb+P<=W-1)lb+=P;const tb=clk(s0+lb);
     if(!this.ready){this.fbpm=est.bpm;this.period=60/est.bpm;const base=this.fbeat!=null?Math.ceil(this.fbeat):0;
       this.fa={clock:tb,beat:base};this.ready=true;this.music=this.level;
-      this.msg("Rhythm recognized",session?"Lyrics are moving again.":"Ready. Tap Start session when you are.","ready");updateUI();return;}
+      this.msg("Rhythm recognized",session?"Lyrics are moving again.":followMode==="beat"?"Ready. Tap Start session when you are.":"Ready. Tap Start session when you are. Your voice leads, the beat is a bonus.","ready");updateUI();return;}
     const x=this.beats(tb),err=x-Math.round(x);this.fbpm=0.8*this.fbpm+0.2*est.bpm;
     this.fa={clock:tb,beat:x-0.5*err};this.period=0.7*this.period+0.3*(60/this.fbpm);
     this.music=this.music==null?this.level:this.music*0.9+this.level*0.1;
@@ -460,25 +540,48 @@ if(navigator.mediaDevices?.addEventListener)navigator.mediaDevices.addEventListe
 /* ================= Session ================= */
 let session=null,parsed=[],lastActive=-2,LS=[0];
 /* Smart line timing: count syllables per line; lines much shorter than usual get 2 beats, much longer get 8, the rest one bar (4). */
-function syl(t){let n=0;for(const w of t.toLowerCase().split(/[^a-zäöüßéèàáíóúñ']+/)){if(!w)continue;let k=(w.match(/[aeiouyäöüéèàáíóú]+/g)||[]).length;
-  if(k>1&&/[^aeiouy]e$/.test(w)&&!/le$/.test(w))k--;n+=Math.max(1,k);}return n;}
-function timeLines(){const c=parsed.map(l=>syl(l.text)),srt=c.slice().sort((a,b)=>a-b),med=Math.max(1,srt[srt.length>>1]||1);
-  LS=[0];parsed.forEach((l,i)=>{const r=c[i]/med;l.beats=r<0.55?2:r>1.7?8:4;LS.push(LS[i]+l.beats);});}
+/* Syllables in any language: strip accents (Hungarian ő/ű, French, Spanish, Polish… all become plain vowels), count vowel groups.
+   Cyrillic and Greek vowels count too; Japanese kana, Korean hangul and Chinese characters count one per character.
+   The English silent-e rule only applies when the lyrics look English. */
+const VOW=/[aeiouyæøœɛɔəаеёиоуыэюяіїєαεηιουω]+/g;
+const ENW=new Set("the and you i my to it in me on a is that of your we be for this all so but with what like just love know don't im i'm got get now no can when up go they she he her his it's oh baby yeah".split(" "));
+let english=false,hungarian=false;
+const HUW=new Set("és hogy nem egy van az meg de ez vagy csak már még mint így nincs vagyok vagy te én ő mi ti ők".split(" "));
+function looksHungarian(t){if(/[őű]/i.test(t))return true;const w=t.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);let h=0;for(const x of w)if(HUW.has(x))h++;return w.length>3&&h/w.length>0.08;}
+function looksEnglish(t){const w=t.toLowerCase().split(/[^a-z']+/).filter(Boolean);if(w.length<4)return /^[\x00-\x7f]*$/.test(t);let h=0;for(const x of w)if(ENW.has(x))h++;return h/w.length>0.12;}
+function syl(t){let n=0;const s=t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  for(let w of s.split(/[^\p{L}']+/u)){if(!w)continue;if(hungarian)w=w.replace(/([gnlt])y(?![aeiou])/g,"$1");
+    const cjk=(w.match(/[\u3040-\u30ff\uac00-\ud7af\u4e00-\u9fff]/g)||[]).length;if(cjk){n+=cjk;continue;}
+    let k=(w.match(VOW)||[]).length;
+    if(!k&&/[\u0590-\u06ff]/.test(w)){n+=Math.max(1,Math.round(w.length/2.5));continue;}
+    if(english&&k>1&&/[^aeiouy]e$/.test(w)&&!/le$/.test(w))k--;n+=Math.max(1,k);}return n;}
+function timeLines(){const all=parsed.map(l=>l.text).join(" ");hungarian=looksHungarian(all);english=!hungarian&&looksEnglish(all);const c=parsed.map(l=>syl(l.text)),srt=c.slice().sort((a,b)=>a-b),med=Math.max(1,srt[srt.length>>1]||1);
+  LS=[0];parsed.forEach((l,i)=>{l.syl=c[i];const r=c[i]/med;l.beats=l.bars!=null?Math.max(1,Math.round(l.bars*4)):r<0.55?2:r>1.7?8:4;LS.push(LS[i]+l.beats);});}
 const SB=i=>LS[clamp(i,0,LS.length-1)];
 function idxAt(b){if(b<0)return -1;let i=0;while(i<parsed.length&&LS[i+1]<=b)i++;return i;}
-function updateUI(){const ok=T.on&&T.ready&&T.fbpm;$("#vcBtn").disabled=!T.ready||!!vc;$("#startBtn").disabled=!ok;$("#startHint").hidden=!!ok;
-  if(ok)$("#bpm").innerHTML=Math.round(T.fbpm)+"<small>BPM</small>";}
+/* How the lyrics move: "voice" follows your syllables (default), "beat" runs on the bar grid, "tap" moves only when you tap or press a pedal. */
+const MODES={voice:["Your voice","Lines move as you rap. Sangan counts your syllables, any language, any tempo."],
+  beat:["The beat","Lines move with the bars of the beat. Good for slow, steady songs."],
+  tap:["Your taps","Lines move only when you tap the screen or press a foot pedal."]};
+let followMode="voice";try{const m=localStorage.getItem("sangan:follow");if(MODES[m])followMode=m;}catch(e){}
+let sylK=0.8;try{const k=+localStorage.getItem("sangan:sylk");if(k>0.3&&k<2)sylK=k;}catch(e){}
+function renderModes(){document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===followMode));$("#modeHint").textContent=MODES[followMode][1];updateUI();}
+document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>{followMode=b.dataset.m;try{localStorage.setItem("sangan:follow",followMode);}catch(e){}renderModes();});
+let lastBpm=null;
+function updateUI(){const heard=T.on&&T.live&&T.live.voc.length>=170,ok=followMode==="beat"?(T.on&&T.ready&&T.fbpm):heard;$("#vcBtn").disabled=!T.ready||!!vc;$("#startBtn").disabled=!ok;$("#startHint").hidden=!!ok||location.hash!=="#session";
+  $("#startHint").textContent=followMode==="beat"?"Start session unlocks once the rhythm is recognized.":T.on?"Listening to the room… a few seconds.":"Start session unlocks a few seconds after Sangan starts listening.";
+  const bp=T.on&&T.ready&&T.fbpm?Math.round(T.fbpm):null;if(bp!==lastBpm){lastBpm=bp;if(bp)$("#bpm").innerHTML=bp+"<small>BPM</small>";}}
 function startSession(ff){parsed=ff?[]:parse(ta.value);timeLines();
   const free=!parsed.length;if(!free)saveSong(true);
-  loop=null;setLoop(null);session={armed:true,free,b0:null,chk:T.live?T.live.voc.length:0,started:new Date()};T.rec={chunks:[],rate:T.ctx.sampleRate,t0:T.ctx.currentTime,grid:[]};renderLines();
+  loop=null;setLoop(null);session={armed:true,free,mode:free?"beat":followMode,b0:null,chk:T.live?T.live.voc.length:0,started:new Date()};if(document.activeElement)document.activeElement.blur();T.rec={chunks:[],rate:T.ctx.sampleRate,t0:T.ctx.currentTime,grid:[]};renderLines();
   $("#freeHint").hidden=!free;$("#repSec").hidden=$("#repAll").hidden=free;
-  $("#snote").textContent=free?"Recording. Bar 1 starts with your first sound.":"Waiting for your voice. Start singing and the lyrics follow. Tap any line to start from there.";$("#session").hidden=false;$("#setup").hidden=true;lastActive=-2;keepAwake(true);}
+  $("#snote").textContent=free?"Recording. Bar 1 starts with your first sound.":session.mode==="tap"?"Tap anywhere or press your pedal to start. Tap a line to start from there.":"Waiting for your voice. Start singing and the lyrics follow. Tap any line to start from there.";$("#session").hidden=false;$("#setup").hidden=true;lastActive=-2;keepAwake(true);}
 $("#startBtn").onclick=()=>{if(!$("#startBtn").disabled)startSession(false);};
 $("#freeBtn").onclick=()=>{if(!$("#freeBtn").disabled)startSession(true);};
 let wake=null;async function keepAwake(on){try{if(on&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null;});}
   else if(!on&&wake){await wake.release();wake=null;}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&session)keepAwake(true);});
-$("#endBtn").onclick=()=>{keepAwake(false);const rec=T.rec,started=session&&session.started;if(rec)rec.b0=session&&session.b0!=null?session.b0:(rec.grid[0]?Math.round(rec.grid[0][1]):0);T.rec=null;session=null;$("#session").hidden=true;$("#setup").hidden=false;if(rec)showTake(rec,started);if(take){if(location.hash==="#studio")route();else location.hash="#studio";}};
+$("#endBtn").onclick=()=>{keepAwake(false);try{localStorage.setItem("sangan:sylk",sylK.toFixed(3));}catch(e){}const rec=T.rec,started=session&&session.started;if(rec)rec.b0=session&&session.b0!=null?session.b0:(rec.grid[0]?Math.round(rec.grid[0][1]):0);T.rec=null;session=null;$("#session").hidden=true;$("#setup").hidden=false;if(rec)showTake(rec,started);if(take){if(location.hash==="#studio")route();else location.hash="#studio";}};
 
 /* ================= Take (auto-recorded session) ================= */
 let take=null;
@@ -601,17 +704,70 @@ $("#stBtn").onclick=async()=>{if(!take)return;if(take.stems){$("#st").hidden=!$(
     $("#takeMsg").textContent=/model/.test(String(e&&e.message))||e instanceof TypeError?"Couldn't download the stem model. Check your connection and try again.":"This device ran out of power for the stem splitter. It works best on a recent iPad or a computer, with short takes.";}
   finally{$("#stBtn").disabled=false;}};
 /* ================= Programs (home screen + router) ================= */
-const PROGS={home:{tag:"Your music programs",show:["#home"]},session:{tag:"Lyrics session",show:["#roomCard","#lyricsCard","#startBtn","#startHint"]},
+const PROGS={home:{tag:"",show:["#hello"]},all:{tag:"Everything",show:["#progs"]},session:{tag:"Lyrics session",show:["#roomCard","#lyricsCard","#startBtn","#startHint"]},
   free:{tag:"Freestyle",show:["#roomCard","#freeBtn"]},beats:{tag:"Find a beat",show:["#beatCard"]},lyrics:{tag:"Lyrics library",show:["#lyricsCard"]},
   studio:{tag:"Studio",show:["#openCard"]}};
-const ALLV=["#home","#roomCard","#lyricsCard","#startBtn","#startHint","#freeBtn","#beatCard","#openCard","#take","#noTake"];
+const ALLV=["#hello","#progs","#roomCard","#lyricsCard","#startBtn","#startHint","#freeBtn","#beatCard","#openCard","#take","#noTake"];
 function route(){const k=(location.hash||"").slice(1),pg=PROGS[k]?k:"home",P=PROGS[pg];ALLV.forEach(id=>{$(id).hidden=!P.show.includes(id);});
   if(pg==="session")updateUI();
   if(pg==="studio"){$("#take").hidden=!take;$("#noTake").hidden=!!take;}
-  $("#progTag").textContent=P.tag;$("#backBtn").hidden=pg==="home";window.scrollTo(0,0);}
+  if(pg==="home"&&!homeShown){homeShown=true;hist=[];showStep("start");}if(pg!=="home")homeShown=false;
+  $("#progTag").textContent=P.tag;$("#progTag").hidden=!P.tag;$("#backBtn").hidden=pg==="home";window.scrollTo(0,0);}
 window.addEventListener("hashchange",route);
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{location.hash="#"+b.dataset.go;});
 $("#backBtn").onclick=()=>{location.hash="";};
+/* ================= Home: Sangan asks, you answer. At most three steps to any program. ================= */
+let homeShown=false,hist=[],curStep="start";
+const nav=k=>{if(location.hash==="#"+k)route();else location.hash="#"+k;};
+function greet(){const h=new Date().getHours();
+  return h<5?["Late session tonight?","The best lines come after midnight."]:h<11?["Hey, how's your morning?","Coffee first, then bars?"]:h<17?["Hey, how's your day going?","Got something to say today?"]:h<22?["Hey, good evening.","Ready when you are."]:["Late session tonight?","Let's make it count."];}
+function listen(){if(!T.on)T.start();}
+function lastSong(){return songs.find(x=>x.id===curSong)||null;}
+function loadSong(x){curSong=x.id;ta.value=x.text;stitle.value=x.title;try{localStorage.setItem(KEY,ta.value);}catch(e){}storeSongs();renderSongs();}
+const STEPS={
+  start:()=>{const g=greet(),ls=lastSong();return {say:g[0],sub:g[1],main:{t:"Let's go",go:"what"},
+    answers:ls?[{t:"Continue with “"+ls.title+"”",d:"Your last song, straight to the mic",run:()=>{loadSong(ls);nav("session");listen();}}]:[]};},
+  what:()=>({say:"What are we doing?",answers:[
+    {t:"Perform my lyrics",d:"Sangan shows your text and follows your flow",go:"text"},
+    {t:"Freestyle",d:"Just rap or sing. Sangan records it and writes it down as notes",go:"beatFree"},
+    {t:"Find a beat",d:"Pick a mood, Sangan finds free beats to play",go:"mood"},
+    {t:"Listen back",d:"Your takes: save, share, notes and stems",run:()=>nav("studio")}]}),
+  text:()=>({say:"Got your text?",answers:[
+    {t:"Paste it",d:"Drop your lyrics in. They stay on this device",go:"paste"},
+    songs.length?{t:"From my library",d:songs.length===1?"1 saved song":songs.length+" saved songs",go:"lib"}:null,
+    {t:"Find a song",d:"Search lyrics by song name",run:()=>{nav("session");setTimeout(()=>$("#findQ").focus(),350);}}].filter(Boolean)}),
+  paste:()=>({say:"Paste your lyrics.",sub:"One line per bar or phrase. [Verse] or [Hook] on their own line if you like.",custom:box=>{
+    const t=document.createElement("textarea");t.id="pasteTa";t.spellcheck=false;t.placeholder="Your lyrics…";t.setAttribute("aria-label","Your lyrics");
+    const b=document.createElement("button");b.className="btn big";b.type="button";b.textContent="Next";
+    b.onclick=()=>{const v=t.value.trim();if(!v){t.focus();return;}ta.value=v;stitle.value="";curSong=null;ta.oninput();saveSong(true);showStep("beat");};
+    box.append(t,b);setTimeout(()=>t.focus(),300);}}),
+  lib:()=>({say:"Which one?",answers:songs.slice(0,5).map(x=>({t:x.title,d:(parse(x.text).length||0)+" lines",run:()=>{loadSong(x);showStep("beat");}}))
+    .concat(songs.length>5?[{t:"All my songs",d:"Open the full library",run:()=>nav("session")}]:[])}),
+  beat:()=>({say:"Beat playing?",sub:"Play it on any speaker near this device.",answers:[
+    {t:"Yes, listen",d:"Sangan listens through the mic and follows your voice",run:()=>{nav("session");listen();}},
+    {t:"No beat, just me",d:"A cappella. The lyrics still follow your voice",run:()=>{if(followMode==="beat"){followMode="voice";try{localStorage.setItem("sangan:follow","voice");}catch(e){}renderModes();}nav("session");listen();}},
+    {t:"Find a beat first",d:"Pick a mood and Sangan finds free beats",go:"mood"}]}),
+  beatFree:()=>({say:"Beat playing?",sub:"Play it on any speaker near this device.",answers:[
+    {t:"Yes, listen",d:"Sangan records your freestyle over it",run:()=>{nav("free");listen();}},
+    {t:"Find a beat first",d:"Pick a mood and Sangan finds free beats",go:"mood"}]}),
+  mood:()=>({say:"What's the mood?",answers:[["Chill","Laid back, lo-fi, smooth"],["Hard","Trap, drill, heavy drums"],["Bouncy","Upbeat, club, afro"],["Dark","Moody, cinematic, minor keys"]]
+    .map(([m,d])=>({t:m,d,run:()=>{nav("beats");$("#beatQ").value=m.toLowerCase();beatSearch();}}))
+    .concat([{t:"Something else",d:"Type a genre, mood or artist",run:()=>{nav("beats");setTimeout(()=>$("#beatQ").focus(),350);}}])})
+};
+function showStep(k,back){const S=STEPS[k]();if(!back&&curStep!==k&&k!=="start")hist.push(curStep);if(k==="start")hist=[];curStep=k;
+  $("#say").textContent=S.say;$("#saySub").textContent=S.sub||"";$("#saySub").hidden=!S.sub;
+  const box=$("#answers");box.textContent="";
+  if(S.custom)S.custom(box);
+  if(S.main){const b=document.createElement("button");b.className="btn big";b.type="button";b.textContent=S.main.t;b.onclick=()=>showStep(S.main.go);box.appendChild(b);}
+  (S.answers||[]).forEach(a=>{const b=document.createElement("button");b.type="button";b.className=S.main?"navlink":"glass ans";
+    if(S.main){b.textContent=a.t;b.style.alignSelf="center";}else{const t=document.createElement("b");t.textContent=a.t;const d=document.createElement("span");d.textContent=a.d||"";b.append(t,d);}
+    b.onclick=()=>{if(a.go)showStep(a.go);else if(a.run)a.run();};box.appendChild(b);});
+  ["#say","#saySub","#answers"].forEach(id=>{const e=$(id);e.classList.remove("emerge");void e.offsetWidth;e.classList.add("emerge");});
+  const bg=$("#being");bg.classList.remove("talk");void bg.offsetWidth;bg.classList.add("talk");
+  $("#stepBack").style.visibility=k==="start"?"hidden":"visible";}
+$("#stepBack").onclick=()=>{showStep(hist.pop()||"start",true);};
+$("#showAll").onclick=()=>nav("all");
+$("#being").onclick=()=>{if(curStep==="start")showStep("what");else{const bg=$("#being");bg.classList.remove("talk");void bg.offsetWidth;bg.classList.add("talk");}};
 /* Find a beat: build good searches and open them on the sites themselves (no scraping, no keys) */
 const GENRES=["Trap","Neo soul","R&B","Boom bap","Drill","Lo-fi","Afrobeats","Jersey club","Pop","Reggaeton","Jazz rap","Dancehall","Dark","Chill","Sad","Hard"];
 const STYLE=/\b(trap|soul|r&b|rnb|boom ?bap|drill|lo-?fi|afro|jersey|pop|reggaeton|jazz|dancehall|dark|chill|sad|hard|melodic|ambient|guitar|piano|orchestral|phonk|house|gospel|funk|rock|emo|uk|bounce|grime|bpm|instrumental|beat|ballad|club|latin|old ?school|90s|west coast|east coast)\b/i;
@@ -643,18 +799,14 @@ function showCnt(idx,on){const els=$("#lines").querySelectorAll(".line");const t
   if(!t){cnt.remove();return;}if(cnt.nextSibling!==t)t.before(cnt);cnt.querySelectorAll("i").forEach((e,i)=>e.classList.toggle("on",on(i)));}
 function renderLines(){const box=$("#lines");box.textContent="";
   parsed.forEach((ln,i)=>{const p=document.createElement("p");p.className="line";p.textContent=ln.text;p.dataset.i=i;box.appendChild(p);});}
-$("#lines").addEventListener("click",e=>{const p=e.target.closest(".line");if(!p||!session)return;const i=+p.dataset.i;const cur=T.beats();
-  session.waitIdx=i;lastActive=-2;
-  if(session.armed){$("#snote").textContent="Starts at this line as soon as you sing.";return;}
-  session.hold=true;session.run=0;session.vchk=T.live.voc.length;$("#snote").textContent="Waiting here. Sing and it carries on from this line.";});
 let loop=null;
 function secRange(i){let a=i;while(a>0&&!parsed[a].secStart)a--;let e=i+1;while(e<parsed.length&&!parsed[e].secStart)e++;return [a,e];}
-function setLoop(m){if(m==="section"&&session){const b=T.beats()-session.b0;const i=clamp(session.hold?session.waitIdx:idxAt(b),0,parsed.length-1);const r=secRange(i);loop={m,a:r[0],e:r[1],name:parsed[r[0]].sec||"section"};}
+function setLoop(m){if(m==="section"&&session){const i=curLine();const r=secRange(i);loop={m,a:r[0],e:r[1],name:parsed[r[0]].sec||"section"};}
   else loop=m?{m:"all",a:0,e:parsed.length}:null;
   $("#repSec").setAttribute("aria-pressed",!!loop&&loop.m==="section");$("#repAll").setAttribute("aria-pressed",!!loop&&loop.m==="all");
   $("#repSec").textContent=loop&&loop.m==="section"?"Repeating "+loop.name:"Repeat section";}
 $("#repSec").onclick=()=>setLoop(loop&&loop.m==="section"?null:"section");
-$("#repAll").onclick=()=>setLoop(loop&&loop.m==="all"?null:"all");
+$("#repAll").onclick=()=>{setLoop(loop&&loop.m==="all"?null:"all");if(loop&&session&&session.mode!=="beat"&&session.done){session.done=false;goLine(0,"jump");}};
 const SENS=[[9,"low"],[6,"medium"],[3.5,"high"]];
 function showSens(){const k=SENS.findIndex(x=>x[0]===voiceDb);$("#sens").textContent="Voice sensitivity: "+(vcal?"tuned to you":SENS[k<0?1:k][1]);}
 $("#sens").onclick=()=>{let k=vcal?0:SENS.findIndex(x=>x[0]===voiceDb);k=vcal?1:(k+1)%SENS.length;voiceDb=SENS[k][0];VA=6;VB=voiceDb-6;vcal=null;
@@ -669,18 +821,20 @@ function vcTick(){const left=Math.ceil((vc.end-performance.now())/1000);if(left>
   if(dm<3||dp<0.5){$("#vcMsg").textContent="I could barely hear you over the music. Move closer to the mic or turn the music down a little, then try again.";vc=null;return;}
   VA=clamp(dm*0.5,2.5,9);VB=clamp(dp*0.5,0.3,6);vcal={A:VA,B:VB};try{localStorage.setItem("sangan:vcal",JSON.stringify(vcal));}catch(e){}
   $("#vcMsg").textContent="Got it. Sangan is tuned to your voice"+(dp>8?" (loud and clear).":dp>3?".":", but it's close. Singing a bit louder helps.");showSens();vc=null;}
-$("#startNow").onclick=()=>{if(!session)return;const i=session.waitIdx||0;const c=Math.ceil(T.beats()+0.5)+3;session.b0=c-SB(i);session.cin=c;if(session.armed)goLive();else session.hold=false;session.lastV=T.ctx.currentTime+(c-T.beats())*T.period;lastActive=-2;};
+$("#startNow").onclick=()=>{if(!session)return;if(session.mode!=="beat"){if(session.armed){goLive();lastActive=-2;}return;}if(!T.ready)return;const i=session.waitIdx||0;const c=Math.ceil(T.beats()+0.5)+3;session.b0=c-SB(i);session.cin=c;if(session.armed)goLive();else session.hold=false;session.lastV=T.ctx.currentTime+(c-T.beats())*T.period;lastActive=-2;};
 /* live "hearing your voice" light: sustained energy in the voice band above the music around it */
 function voiceNow(){const v=T.live&&T.live.voc;if(!v||v.length<170)return false;const n=v.length;let mn=Infinity;for(let k=n-5;k<n;k++)if(v[k]<mn)mn=v[k];
   if(session&&session.musicV!=null&&!session.armed)return mn>session.musicV+VA&&mn>session.musicP+VB;
   const w=v.slice(n-160,n-8).sort((a,b)=>a-b);return mn>w[w.length>>1]+VA&&mn>w[Math.floor(w.length*0.9)]+VB;}
-function goLive(){session.armed=false;session.hold=false;session.run=0;if(session.musicV==null){const v=T.live.voc,w=v.slice(-150).sort((a,b)=>a-b);session.musicV=w[w.length>>1]||-60;session.musicP=w[Math.floor(w.length*0.9)]||-50;session.vchk=v.length;session.lastV=T.ctx.currentTime;}$("#snote").textContent="Off by a line? Tap the line you're singing.";}
+function goLive(){session.armed=false;session.hold=false;session.run=0;if(session.musicV==null){const v=T.live.voc,w=v.slice(-150).sort((a,b)=>a-b);session.musicV=w[w.length>>1]||-60;session.musicP=w[Math.floor(w.length*0.9)]||-50;session.vchk=v.length;session.lastV=T.ctx.currentTime;}
+  if(session.mode!=="beat"){initFollow(T.live.voc.length);$("#snote").textContent=session.mode==="tap"?"Tap or press the pedal for the next line. Swipe back to go back.":"Following your syllables. Tap for the next line, swipe back to go back.";}
+  else $("#snote").textContent="Off by a line? Tap the line you're singing.";}
 /* Voice onset: a sustained rise in the vocal band (250 Hz to 3.5 kHz) well above the music's own level. Drum hits are too short to pass. */
 function checkVoice(){const v=T.live&&T.live.voc;if(!v)return;const n=v.length,HOLD=7,BASE=150;
   for(let f=Math.max(session.chk,BASE+10);f<=n-HOLD;f++){
     const win=v.slice(f-BASE-8,f-8).sort((a,b)=>a-b),med=win[win.length>>1],p90=win[Math.floor(win.length*0.9)];
     let mn=Infinity;for(let k=f;k<f+HOLD;k++)if(v[k]<mn)mn=v[k];
-    if(mn>med+VA&&mn>p90+VB){const t=T.t0+(f*HOP+N/2)/SR;session.b0=Math.round(T.beats(t)-0.2)-SB(session.waitIdx||0);session.musicV=med;session.musicP=p90;session.vchk=f;session.lastV=t;goLive();lastActive=-2;return;}}
+    if(mn>med+VA&&mn>p90+VB){const t=T.t0+(f*HOP+N/2)/SR;session.b0=Math.round(T.beats(t)-0.2)-SB(session.waitIdx||0);session.musicV=med;session.musicP=p90;session.vchk=f;session.lastV=t;goLive();if(session.mode==="voice"){session.sf=Math.max(6,f-4);session.lastOn=f;}lastActive=-2;return;}}
   session.chk=Math.max(session.chk,n-HOLD+1);}
 
 /* While singing: notice pauses. After ~3.5 beats without voice, hold on the first unsung line and wait; continue from there when the voice returns. */
@@ -695,7 +849,69 @@ function followVoice(){const v=T.live.voc,n=v.length,clk=f=>T.t0+(f*HOP+N/2)/SR;
     if(nowB-lastB>3.5&&nowB>session.b0){const rb=lastB-session.b0,L=Math.max(0,idxAt(rb)),fr=(rb-SB(L))/(parsed[L]?parsed[L].beats:4);
       session.waitIdx=Math.min(parsed.length-1,fr>0.7?L+1:L);session.hold=true;lastActive=-2;
       $("#snote").textContent="Paused. Sing again and the lyrics pick up from here.";}}}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&session)$("#endBtn").click();});
+/* ================= Syllable follow (Voice mode) =================
+   Language-free: every syllable is a burst of energy in the voice band (250 Hz–3.5 kHz). Sangan counts those bursts while you rap.
+   Each line knows roughly how many syllables it has; at ~90 % of them the next line comes. Fast flow = lines fly, slow flow = lines wait.
+   A breath between lines (voice gone for about a beat) also ends a line once half of it is sung, which corrects counting errors.
+   Every clean line end teaches Sangan how many bursts your voice makes per written syllable (sylK), saved on this device. */
+const FR=HOP/SR;
+function initFollow(f){const S=session;S.cur=clamp(S.waitIdx||0,0,Math.max(0,parsed.length-1));S.cnt=0;S.sf=Math.max(6,f);S.lastOn=f;S.lastPeak=-99;S.valley=S.musicV??-60;
+  S.paused=true;S.det=0;S.anchorIdx=S.cur;S.anchorDet=0;S.done=false;S.pv=0;lastActive=-2;}
+const lineNeed=i=>Math.max(1,((parsed[i]&&parsed[i].syl)||4)*sylK);
+function goLine(i,why){const S=session;if(!parsed.length)return;
+  if(loop&&i>=loop.e&&S.cur<loop.e)i=loop.a;
+  if(i>=parsed.length){S.done=true;i=parsed.length-1;$("#snote").textContent="That's the whole song. Tap Repeat all to go again, tap a line, or End session.";}
+  else S.done=false;
+  i=clamp(i,0,parsed.length-1);
+  if(why!=="syl"){S.cnt=0;}S.cur=i;S.pv=0;lastActive=-2;
+  if(why==="jump"||why==="tap"){S.anchorIdx=i;S.anchorDet=S.det;}}
+function learnTo(endIdx){const S=session;let E=0;for(let j=S.anchorIdx;j<=endIdx&&j<parsed.length;j++)E+=parsed[j].syl||0;const D=S.det-S.anchorDet;
+  if(E>=4&&D>0){const r=D/E;if(r>0.3&&r<2.5)sylK=clamp(0.65*sylK+0.35*r,0.45,1.8);}S.anchorIdx=endIdx+1;S.anchorDet=S.det;}
+function sylFollow(){const S=session,v=T.live.voc,fl=T.live.vfl,n=v.length;if(S.sf==null||S.done)return;
+  const PROM=clamp(VA*0.55,2,5),pauseF=Math.round((T.ready?clamp(0.8*T.period,0.3,0.6):0.42)/FR);
+  for(let f=S.sf;f<n-3;f++){
+    const e=0.25*v[f-1]+0.5*v[f]+0.25*v[f+1],ep=0.25*v[f-2]+0.5*v[f-1]+0.25*v[f],en=0.25*v[f]+0.5*v[f+1]+0.25*v[f+2];
+    let s=Infinity;for(let k=f-2;k<=f+2;k++)if(v[k]<s)s=v[k];
+    const on=s>S.musicV+VA&&s>S.musicP+VB;
+    if(on){S.lastOn=f;if(S.paused){S.paused=false;}}
+    else if(f-S.lastOn>Math.round(1.5/FR))S.musicV=0.98*S.musicV+0.02*s;
+    if(e<S.valley)S.valley=e;
+    /* hv: how tonal the voice band is (low = harmonic like a voice, high = noisy like a snare or hi-hat) */
+    const hv=Math.min(fl[f-1],fl[f],fl[f+1]),near=f-S.lastOn<=8||f-S.lastPeak<=12;
+    if(e>=ep&&e>en&&e>S.musicV+VA*0.8&&e-S.valley>=PROM&&f-S.lastPeak>=3&&(near?hv<0.5:(hv<0.3&&e>S.musicV+VA))){
+      S.lastPeak=f;if(f>S.lastOn)S.lastOn=f;S.valley=e;S.det++;S.cnt++;const need=lineNeed(S.cur);
+      if(S.cnt>=0.9*need){const rem=Math.max(0,need-S.cnt);goLine(S.cur+1,"syl");S.cnt=-rem;S.sylAdv=true;if(S.done)return;}}
+    if(!S.paused&&f-S.lastOn>=pauseF){S.paused=true;S.valley=e;const need=lineNeed(S.cur);
+      if(S.cnt>=0.5*need){learnTo(S.cur);goLine(S.cur+1,"pause");S.cnt=0;if(S.done)return;}
+      else if(S.sylAdv&&S.cur>0){learnTo(S.cur-1);S.cnt=0;}
+      S.sylAdv=false;}}
+  S.sf=Math.max(S.sf,n-3);}
+/* Manual control, works in every mode: tap = next line, swipe back = previous, foot pedal / keyboard arrows too. */
+function curLine(){const S=session;if(!S)return 0;if(S.mode!=="beat")return S.armed?(S.waitIdx||0):S.cur;if(S.armed||S.hold)return S.waitIdx||0;return clamp(idxAt(T.beats()-(S.b0??0)),0,parsed.length-1);}
+function startNow(){$("#startNow").onclick();}
+function step(d){const S=session;if(!S||S.free||!parsed.length)return;
+  if(S.armed){if(d>0)startNow();else{S.waitIdx=clamp((S.waitIdx||0)-1,0,parsed.length-1);lastActive=-2;}return;}
+  const i=clamp(curLine()+d,0,parsed.length-1);
+  if(S.mode==="beat"){if(!T.ready)return;S.hold=false;S.cin=null;S.b0=T.beats()-SB(i);S.lastV=T.ctx.currentTime;lastActive=-2;return;}
+  if(d<0)S.done=false;else if(S.done)return;
+  if(d>0&&S.mode==="voice"&&S.cnt>=0.5*lineNeed(S.cur))learnTo(S.cur);
+  goLine(S.cur+d,"tap");}
+function jump(i){const S=session;if(!S||S.free)return;
+  if(S.mode==="beat"){S.waitIdx=i;lastActive=-2;if(S.armed){$("#snote").textContent="Starts at this line as soon as you sing.";return;}
+    S.hold=true;S.run=0;S.vchk=T.live.voc.length;$("#snote").textContent="Waiting here. Sing and it carries on from this line.";return;}
+  if(S.armed){S.waitIdx=i;lastActive=-2;$("#snote").textContent=S.mode==="tap"?"Starts at this line. Tap anywhere to go.":"Starts at this line as soon as you sing.";return;}
+  S.done=false;goLine(i,"jump");}
+document.addEventListener("keydown",e=>{if(!session)return;if(e.key==="Escape"){$("#endBtn").click();return;}
+  if(session.free||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,btn=e.target&&e.target.closest&&e.target.closest("button,input,textarea,select");
+  if(["ArrowRight","ArrowDown","PageDown"].includes(k)||(!btn&&(k===" "||k==="Enter"))){e.preventDefault();step(1);}
+  else if(["ArrowLeft","ArrowUp","PageUp","Backspace"].includes(k)&&!btn){e.preventDefault();step(-1);}});
+{const vp=$("#viewport");let sw=null;
+  vp.addEventListener("pointerdown",e=>{sw={x:e.clientX,y:e.clientY};});
+  vp.addEventListener("pointercancel",()=>{sw=null;});
+  vp.addEventListener("pointerup",e=>{if(!sw||!session||session.free){sw=null;return;}const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;
+    if(Math.hypot(dx,dy)<36){const p=e.target.closest(".line"),i=p?+p.dataset.i:-1;
+      if(p&&i!==curLine())jump(i);else step(1);return;}
+    const back=Math.abs(dx)>Math.abs(dy)?dx>0:dy>0;step(back?-1:1);});}
 
 /* ================= Drawing ================= */
 const cv=$("#scope"),g=cv.getContext("2d");let fbuf=null;
@@ -714,8 +930,10 @@ function pulse(id){const els=document.querySelectorAll(id+" i");if(!T.ready||!T.
 function frame(){
   if(T.on){$("#lvl").style.width=clamp((T.level+70)/60*100,0,100)+"%";drawScope();if(T.ready)updateUI();}
   pulse("#pulseA");$("#freeBtn").disabled=!T.on;
+  if(!$("#hello").hidden){const bg=$("#being");bg.classList.toggle("listen",T.on);let kick=0;if(T.ready&&T.ctx){const fr=T.beats()%1;kick=fr<0?0:Math.max(0,1-fr*3);}bg.style.setProperty("--kick",kick.toFixed(3));}
   if(session){$("#sVoice").classList.toggle("on",voiceNow());$("#startNow").hidden=!(session.armed||session.hold);}
-  if(session&&session.armed){pulse("#pulseB");$("#sBpm").textContent=T.fbpm?Math.round(T.fbpm)+" BPM":"– BPM";$("#sBar").textContent="Sing to start";
+  if(session&&!session.free&&session.mode!=="beat")frameFollow();
+  else if(session&&session.armed){pulse("#pulseB");$("#sBpm").textContent=T.fbpm?Math.round(T.fbpm)+" BPM":"– BPM";$("#sBar").textContent="Sing to start";
     if(lastActive!==-3-(session.waitIdx||0)){const els=$("#lines").querySelectorAll(".line");els.forEach((el,i)=>{el.classList.remove("active","past");el.classList.toggle("next",i===(session.waitIdx||0));});
       const tgt=els[session.waitIdx||0];if(tgt){const vh=$("#viewport").clientHeight;$("#lines").style.transform="translateY("+(vh*0.38-tgt.offsetTop-tgt.offsetHeight/2)+"px)";}lastActive=-3-(session.waitIdx||0);}}
   else if(session){pulse("#pulseB");
@@ -728,14 +946,23 @@ function frame(){
       const tgt=els[Math.max(0,Math.min(act,els.length-1))];if(tgt){const vh=$("#viewport").clientHeight;$("#lines").style.transform="translateY("+(vh*0.38-tgt.offsetTop-tgt.offsetHeight/2)+"px)";}lastActive=act;}
     if(act>=0&&els[act])els[act].style.setProperty("--p",session.hold||inCin?"0":clamp((b-SB(act))/(parsed[act]?parsed[act].beats:4),0,1).toFixed(3));}
   if(session&&T.rec&&T.ctx&&T.ready)T.rec.grid.push([T.ctx.currentTime-T.rec.t0,T.beats()]);
-  if(session&&!session.free&&T.ready){const B=T.beats(),k=Math.floor(B),q=(i=>i===((k-(session.b0??0))%4+4)%4);
+  if(session&&!session.free&&T.ready&&session.mode==="beat"){const B=T.beats(),k=Math.floor(B),q=(i=>i===((k-(session.b0??0))%4+4)%4);
     if(session.cin!=null&&B<session.cin){const left=Math.ceil(session.cin-B);showCnt(session.waitIdx||0,i=>i<left);$("#sBar").textContent="Count-in "+left;}
     else if(session.armed||session.hold)showCnt(session.waitIdx||0,q);
     else{const b=B-session.b0,a=idxAt(b);if(session.cin!=null)session.cin=null;
       if(a>=0&&a<parsed.length-1){const left=SB(a+1)-b;showCnt(left<=3.02?a+1:null,i=>i<Math.ceil(left));}else showCnt(null);}}
   else showCnt(null);
   requestAnimationFrame(frame);}
-window.__sangan={T,get session(){return session}};
+/* Voice and tap modes: the active line is session.cur; in Voice mode the line fills up as your syllables come in. */
+function frameFollow(){const S=session;pulse("#pulseB");if(S.armed&&S.mode==="voice")checkVoice();if(!S.armed&&S.mode==="voice"&&T.live)sylFollow();
+  $("#sBpm").textContent=T.ready&&T.fbpm?Math.round(T.fbpm)+" BPM":"– BPM";
+  const act=S.armed?(S.waitIdx||0):S.cur,key=S.armed?-3-act:act,els=$("#lines").querySelectorAll(".line");
+  $("#sBar").textContent=S.armed?(S.mode==="tap"?"Tap to start":"Sing to start"):"Line "+(act+1)+" / "+parsed.length;
+  if(key!==lastActive){els.forEach((el,i)=>{el.classList.toggle("active",!S.armed&&i===act);el.classList.toggle("past",!S.armed&&i<act);el.classList.toggle("next",S.armed?i===act:i===act+1);el.style.removeProperty("--p");});
+    const tgt=els[act];if(tgt){const vh=$("#viewport").clientHeight;$("#lines").style.transform="translateY("+(vh*0.38-tgt.offsetTop-tgt.offsetHeight/2)+"px)";}lastActive=key;}
+  if(!S.armed&&els[act]){const tp=S.mode==="tap"||S.done?1:clamp(S.cnt/(0.9*lineNeed(act)),0,1);S.pv+=(tp-S.pv)*0.35;els[act].style.setProperty("--p",S.pv.toFixed(3));}}
+renderModes();
+window.__sangan={T,get session(){return session},get sylK(){return sylK},syl,parse,lang:t=>{hungarian=looksHungarian(t);english=!hungarian&&looksEnglish(t);}};
 requestAnimationFrame(frame);
 })();
 </script>
