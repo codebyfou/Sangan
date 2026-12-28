@@ -1062,5 +1062,10 @@ window.__sangan={T,get back(){return back},get take(){return take},useBeat,get s
 requestAnimationFrame(frame);
 })();
 </script>
+<script>
+/* Phone app: sw.js opens Sangan without a connection; persist() asks the browser not to clear saved songs. */
+if(window.self===window.top&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if(matchMedia("(display-mode: standalone)").matches)navigator.storage?.persist?.().catch(()=>{});}
+</script>
 
 </body></html>
