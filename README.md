@@ -8,3 +8,11 @@ Lyrics that move with the room. For songwriters, rappers and singers.
 4. Your lines move bar by bar with the music. Tap a line if you're off by one.
 
 Everything runs on your device. Nothing is uploaded. Live at https://codebyfou.github.io/Sangan/
+
+## Make a beat (not public yet)
+
+`beat/` holds the beat maker: describe a style, hum a melody, tap or beatbox, and Sangan plays it back as a full beat. It then plays right inside a lyrics session or a freestyle, or goes to the Studio or an MP3. No AI service, no key: everything is composed and played on the device.
+
+- `composer.js` turns words (English, German) or a hummed melody into a score, `engine.js` plays it, `hum.js` hears notes and hits, `maker.js` is the screen.
+- `i/` holds the instrument samples from GeneralUser GS, see `i/LICENSE-GeneralUser-GS.txt`.
+- It is hidden for everyone until you open the app once with `?lab`. `?lab=0` hides it again. To launch it, set `data-lab` on the `<html>` tag.

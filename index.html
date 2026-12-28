@@ -49,6 +49,7 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
 .orb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(70% 60% at 35% 25%,#eef0f2 0%,#b9c4cf 32%,#6e8299 64%,#2b3240 100%);
   box-shadow:inset 0 -6px 14px rgba(139,128,166,.45),inset 0 5px 10px rgba(255,255,255,.35),0 8px 18px rgba(0,0,0,.45)}
 .orb svg{width:24px;height:24px;stroke:#1d2129;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html:not([data-lab]) .lab{display:none!important} /* features that are not public yet */
 .prog b{font:700 16px/1.15 var(--display)}
 .prog span{font:500 13px/1.4 var(--body);color:var(--muted)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -246,9 +247,13 @@ select{width:100%;appearance:none;-webkit-appearance:none;border-radius:14px;bor
     <button class="glass prog" data-go="session"><div class="orb"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg></div><b>Lyrics session</b><span>Sing your lyrics over any beat in the room. The words follow your voice.</span></button>
     <button class="glass prog" data-go="free"><div class="orb"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><b>Freestyle</b><span>Just play or rap. Sangan records the jam and writes it down as notes.</span></button>
     <button class="glass prog" data-go="beats"><div class="orb"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></div><b>Find a beat</b><span>Search type beats and free instrumentals by genre, mood or artist.</span></button>
+    <button class="glass prog lab" data-go="make"><div class="orb"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></div><b>Make a beat</b><span>Say it, hum it or tap it. Sangan plays it back as a full beat you can rap on.</span></button>
     <button class="glass prog" data-go="lyrics"><div class="orb"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></div><b>Lyrics library</b><span>Find lyrics by song name and keep your own songs on this device.</span></button>
     <button class="glass prog" data-go="studio"><div class="orb"><svg viewBox="0 0 24 24"><path d="M4 18V9M8 18V5M12 18v-7M16 18V7M20 18v-4"/></svg></div><b>Studio</b><span>Your takes: save, share, split into stems or turn into notes. Open any audio file too.</span></button>
   </section>
+
+  <!-- Make a beat: built by beat/maker.js the first time it opens -->
+  <section id="makeView" aria-label="Make a beat" hidden></section>
 
   <section class="glass card" id="beatCard" aria-label="Find a beat" hidden>
     <form class="find" id="beatForm" autocomplete="off">
@@ -261,6 +266,7 @@ select{width:100%;appearance:none;-webkit-appearance:none;border-radius:14px;bor
       <p class="hint" id="beatQs" style="margin-bottom:10px"></p>
       <div class="links" id="beatLinks"></div>
       <p class="hint" style="margin-top:10px">Start a beat there, then come back and open <b>Lyrics session</b> or <b>Freestyle</b>. Sangan hears it through the mic. "Free" beats are usually free for non-profit use with a producer credit, so check the description before you release anything.</p>
+      <button class="btn ghost lab" id="makeLike" type="button" style="align-self:flex-start;margin-top:4px">Make one like this instead</button>
     </div>
   </section>
 
@@ -276,7 +282,7 @@ select{width:100%;appearance:none;-webkit-appearance:none;border-radius:14px;bor
     <audio id="takeAudio" controls playsinline style="width:100%"></audio>
     <div class="row" style="justify-content:flex-start">
       <button class="btn" id="takeWav">Save WAV</button><button class="btn ghost" id="takeMp3">Save MP3</button>
-      <button class="btn ghost" id="takeShare">Share</button><button class="btn ghost" id="npBtn">Notepad</button><button class="btn ghost" id="stBtn">Stems</button><button class="btn ghost" id="takeDel" style="margin-left:auto">Delete</button>
+      <button class="btn ghost" id="takeShare">Share</button><button class="btn ghost" id="npBtn">Notepad</button><button class="btn ghost" id="stBtn">Stems</button><button class="btn ghost lab" id="takeBeat">Beat from this</button><button class="btn ghost" id="takeDel" style="margin-left:auto">Delete</button>
     </div>
     <p class="hint" id="takeMsg"></p>
     <div class="np" id="st" hidden>
@@ -292,6 +298,15 @@ select{width:100%;appearance:none;-webkit-appearance:none;border-radius:14px;bor
     </div>
   </section>
 
+  <section class="glass card" id="backCard" aria-label="Your beat" hidden>
+    <div class="row"><div><div class="cap">Your beat</div><p class="status" id="backName" style="margin-top:6px"></p></div>
+      <div class="row"><button class="btn ghost" id="backEdit" type="button">Edit beat</button><button class="btn ghost" id="backOff" type="button">Use room sound</button></div></div>
+    <div class="meter" id="backBar" hidden><i id="backFill"></i></div>
+    <label class="tog"><input type="checkbox" id="backHp"> I'm wearing headphones</label>
+    <p class="hint" id="backHint"></p>
+    <button class="btn big" id="backGo" type="button" disabled>Start</button>
+  </section>
+
   <section class="glass card" id="roomCard" aria-label="Room sound">
     <button class="btn violet big" id="recBtn">Recognize room sound</button>
     <div id="micPickWrap" hidden><label class="cap" for="micSel">Microphone</label> <select id="micSel"><option value="">Default microphone</option></select></div>
@@ -302,6 +317,7 @@ select{width:100%;appearance:none;-webkit-appearance:none;border-radius:14px;bor
       <div><div class="cap">Rhythm</div><div class="bpm" id="bpm">– –<small>BPM</small></div></div>
       <div class="pulse" id="pulseA" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
+    <button class="btn ghost lab" id="makeRoom" type="button">No beat playing? Make one</button>
     <div class="row" style="justify-content:flex-start"><button class="btn ghost" id="vcBtn" disabled>Voice check · 5 s</button><span class="hint" id="vcMsg">Sing a few words over the music so Sangan learns your voice.</span></div>
     <p class="status" id="status">Not listening<small>Play music on a speaker, then tap Recognize room sound.</small></p>
   </section>
@@ -318,6 +334,7 @@ select{width:100%;appearance:none;-webkit-appearance:none;border-radius:14px;bor
     <div class="row"><label class="cap" for="lyrics">Your lyrics</label><button class="btn ghost" id="clearLyrics" style="padding:7px 12px;font-size:11px">New song</button></div>
     <div class="findrow"><input class="titlein" id="songTitle" placeholder="Song title" autocomplete="off"><button class="btn ghost" id="saveSong" type="button">Save song</button></div>
     <textarea id="lyrics" spellcheck="false"></textarea>
+    <button class="btn ghost lab" id="makeSong" type="button" style="align-self:flex-start">Make a beat for these lyrics</button>
     <p class="hint">Section tags like <b>[Verse]</b> or <b>[Hook]</b> go on their own line. End a line with <b>[x2]</b> to repeat it, or with <b>[2]</b>, <b>[1/2]</b> to fix its length in bars for Beat mode.</p>
     <div><div class="cap" style="margin-bottom:8px">Lyrics follow</div>
       <div class="seg" id="modeSeg" role="group" aria-label="Lyrics follow"><button type="button" data-m="voice">Your voice</button><button type="button" data-m="beat">The beat</button><button type="button" data-m="tap">Your taps</button></div>
@@ -492,27 +509,27 @@ listDevices();
 const T={on:false,ready:false,ctx:null,stream:null,an:null,live:null,rs:null,total:0,t0:Infinity,soundFrom:0,music:null,bad:0,fa:null,fbeat:null,fbpm:null,period:0.6,level:-90,timer:0,
   msg(a,b,cls){const el=$("#status");el.textContent=a;el.className="status"+(cls?" "+cls:"");if(b){const s=document.createElement("small");s.textContent=b;el.appendChild(s);}},
   async start(){
-    if(window.self!==window.top){this.msg("Open Sangan on its own page","The microphone only works at codebyfou.github.io/Sangan.");return;}
     if(!navigator.mediaDevices?.getUserMedia){this.msg("Microphone isn't available here","Open Sangan in Safari or Chrome.");return;}
     try{const dev=$("#micSel").value;const c={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1};if(dev&&!isIOS)c.deviceId={exact:dev};
       this.stream=await navigator.mediaDevices.getUserMedia({audio:c});}
-    catch(e){this.msg("Microphone blocked",e&&e.name==="NotAllowedError"?"Allow microphone access for this page in your browser settings, then try again.":"Sangan couldn't reach a microphone.");return;}
+    catch(e){if(window.self!==window.top){this.msg("Open Sangan on its own page","The microphone only works at codebyfou.github.io/Sangan.");return;}this.msg("Microphone blocked",e&&e.name==="NotAllowedError"?"Allow microphone access for this page in your browser settings, then try again.":"Sangan couldn't reach a microphone.");return;}
     const ctx=this.ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=="running")await ctx.resume();
     const src=ctx.createMediaStreamSource(this.stream);const an=this.an=ctx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0.72;src.connect(an);
     const node=ctx.createScriptProcessor(2048,1,1);const mute=ctx.createGain();mute.gain.value=0;
     this.rs=new Resampler(ctx.sampleRate);this.live=new Feat();this.total=0;this.t0=Infinity;this.soundFrom=0;this.music=null;this.bad=0;this.fa=null;this.fbeat=null;this.fbpm=null;this.ready=false;
-    node.onaudioprocess=e=>{const raw=e.inputBuffer.getChannelData(0);if(this.rec)this.rec.chunks.push(new Float32Array(raw));const y=this.rs.process(raw);this.live.push(y);this.total+=y.length;const off=ctx.currentTime-this.total/SR;if(off<this.t0)this.t0=off;};
+    node.onaudioprocess=e=>{const raw=e.inputBuffer.getChannelData(0);if(this.rec){if(this.rec.base==null)this.rec.base=ctx.currentTime-raw.length/ctx.sampleRate;this.rec.chunks.push(new Float32Array(raw));}const y=this.rs.process(raw),v0=this.live.voc.length;this.live.push(y);if(session&&session.back&&!session.back.hp)quietBeat(v0);this.total+=y.length;const off=ctx.currentTime-this.total/SR;if(off<this.t0)this.t0=off;};
     src.connect(node);node.connect(mute);mute.connect(ctx.destination);this.node=node;this.on=true;
     $("#recBtn").textContent="Stop listening";$("#scopeIdle").hidden=true;listDevices();
-    this.msg("Listening…","Hearing the room. Keep the music playing.");this.timer=setInterval(()=>this.tick(),350);updateUI();
+    if(back)this.msg("Mic is on","Your beat starts with the session.","ready");else this.msg("Listening…","Hearing the room. Keep the music playing.");this.timer=setInterval(()=>this.tick(),350);updateUI();
   },
   stop(){clearInterval(this.timer);if(this.stream)this.stream.getTracks().forEach(t=>t.stop());if(this.ctx)this.ctx.close().catch(()=>{});
-    this.stream=this.ctx=this.an=null;this.on=false;this.ready=false;this.fa=null;$("#recBtn").textContent="Recognize room sound";$("#scopeIdle").hidden=false;
-    $("#lvl").style.width="0";$("#bpm").innerHTML="– –<small>BPM</small>";this.msg("Not listening","Play music on a speaker, then tap Recognize room sound.");updateUI();},
+    this.stream=this.ctx=this.an=null;this.on=false;this.ready=false;this.fa=null;$("#recBtn").textContent=back?"Turn on the mic":"Recognize room sound";$("#scopeIdle").hidden=false;
+    $("#lvl").style.width="0";$("#bpm").innerHTML="– –<small>BPM</small>";if(back)this.msg("Mic is off","Turn on the mic so Sangan can follow and record you.");else this.msg("Not listening","Play music on a speaker, then tap Recognize room sound.");updateUI();},
   beats(t){if(this.ready&&this.fa&&this.ctx)return this.fa.beat+((t??this.ctx.currentTime)-this.fa.clock)/this.period;return this.fbeat??0;},
   tick(){
     const live=this.live;if(!live||!this.ctx)return;const n=live.nfp;
     let r=0;for(let j=Math.max(0,n-20);j<n;j++)r+=live.Rms[j];r/=Math.min(20,n)||1;this.level=20*Math.log10(r+1e-9);
+    if(back){tickBack();return;}
     const quiet=this.level<-58||(this.music!=null&&this.level<this.music-((session&&!session.armed)?24:14));
     if(quiet)this.soundFrom=n;
     if(session){if(session.armed){if(session.mode!=="tap")checkVoice();}else if(!session.free&&session.mode==="beat")followVoice();}
@@ -568,21 +585,73 @@ let sylK=0.8;try{const k=+localStorage.getItem("sangan:sylk");if(k>0.3&&k<2)sylK
 function renderModes(){document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===followMode));$("#modeHint").textContent=MODES[followMode][1];updateUI();}
 document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>{followMode=b.dataset.m;try{localStorage.setItem("sangan:follow",followMode);}catch(e){}renderModes();});
 let lastBpm=null;
-function updateUI(){const heard=T.on&&T.live&&T.live.voc.length>=170,ok=followMode==="beat"?(T.on&&T.ready&&T.fbpm):heard;$("#vcBtn").disabled=!T.ready||!!vc;$("#startBtn").disabled=!ok;$("#startHint").hidden=!!ok||location.hash!=="#session";
-  $("#startHint").textContent=followMode==="beat"?"Start session unlocks once the rhythm is recognized.":T.on?"Listening to the room… a few seconds.":"Start session unlocks a few seconds after Sangan starts listening.";
-  const bp=T.on&&T.ready&&T.fbpm?Math.round(T.fbpm):null;if(bp!==lastBpm){lastBpm=bp;if(bp)$("#bpm").innerHTML=bp+"<small>BPM</small>";}}
+function updateUI(){const heard=T.on&&T.live&&T.live.voc.length>=170,ok=back?heard&&!!back.L:followMode==="beat"?(T.on&&T.ready&&T.fbpm):heard;$("#vcBtn").disabled=!T.ready||!!vc;$("#startBtn").disabled=!ok;$("#startHint").hidden=!!ok||location.hash!=="#session";
+  $("#startHint").textContent=back?(T.on?(back.L?"Checking the mic… a few seconds.":"Getting your beat ready…"):"Turn on the mic, then Start session plays your beat."):followMode==="beat"?"Start session unlocks once the rhythm is recognized.":T.on?"Listening to the room… a few seconds.":"Start session unlocks a few seconds after Sangan starts listening.";
+  const bp=back?Math.round(back.bpm):T.on&&T.ready&&T.fbpm?Math.round(T.fbpm):null;if(bp!==lastBpm){lastBpm=bp;if(bp)$("#bpm").innerHTML=bp+"<small>BPM</small>";}}
 function startSession(ff){parsed=ff?[]:parse(ta.value);timeLines();
-  const free=!parsed.length;if(!free)saveSong(true);
+  const free=!parsed.length;if(!free){saveSong(true);if(back)linkBeat();}
   loop=null;setLoop(null);session={armed:true,free,mode:free?"beat":followMode,b0:null,chk:T.live?T.live.voc.length:0,started:new Date()};if(document.activeElement)document.activeElement.blur();T.rec={chunks:[],rate:T.ctx.sampleRate,t0:T.ctx.currentTime,grid:[]};renderLines();
   $("#freeHint").hidden=!free;$("#repSec").hidden=$("#repAll").hidden=free;
-  $("#snote").textContent=free?"Recording. Bar 1 starts with your first sound.":session.mode==="tap"?"Tap anywhere or press your pedal to start. Tap a line to start from there.":"Waiting for your voice. Start singing and the lyrics follow. Tap any line to start from there.";$("#session").hidden=false;$("#setup").hidden=true;lastActive=-2;keepAwake(true);}
+  $("#snote").textContent=free?"Recording. Bar 1 starts with your first sound.":session.mode==="tap"?"Tap anywhere or press your pedal to start. Tap a line to start from there.":"Waiting for your voice. Start singing and the lyrics follow. Tap any line to start from there.";$("#session").hidden=false;$("#setup").hidden=true;lastActive=-2;keepAwake(true);if(back)startBack();}
 $("#startBtn").onclick=()=>{if(!$("#startBtn").disabled)startSession(false);};
 $("#freeBtn").onclick=()=>{if(!$("#freeBtn").disabled)startSession(true);};
 let wake=null;async function keepAwake(on){try{if(on&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null;});}
   else if(!on&&wake){await wake.release();wake=null;}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&session)keepAwake(true);});
-$("#endBtn").onclick=()=>{keepAwake(false);try{localStorage.setItem("sangan:sylk",sylK.toFixed(3));}catch(e){}const rec=T.rec,started=session&&session.started;if(rec)rec.b0=session&&session.b0!=null?session.b0:(rec.grid[0]?Math.round(rec.grid[0][1]):0);T.rec=null;session=null;$("#session").hidden=true;$("#setup").hidden=false;if(rec)showTake(rec,started);if(take){if(location.hash==="#studio")route();else location.hash="#studio";}};
+$("#endBtn").onclick=()=>{keepAwake(false);try{localStorage.setItem("sangan:sylk",sylK.toFixed(3));}catch(e){}const rec=T.rec,started=session&&session.started;if(rec)rec.b0=session&&session.b0!=null?session.b0:(rec.grid[0]?Math.round(rec.grid[0][1]):0);T.rec=null;if(session&&session.back)stopBack(rec);session=null;$("#session").hidden=true;$("#setup").hidden=false;if(rec)showTake(rec,started);if(take){if(location.hash==="#studio")route();else location.hash="#studio";}};
 
+/* ================= Your own beat in a session =================
+   A beat from "Make a beat" plays inside the session, so tempo and bar 1 are known exactly and nothing has to be recognized.
+   With headphones the mic only hears your voice, and the beat is mixed into the take afterwards. On a speaker the mic hears both, as in a room. */
+const LAB=(()=>{let on=document.documentElement.hasAttribute("data-lab");try{if(/[?&]lab=0/.test(location.search))localStorage.removeItem("sangan:lab");else if(/[?&]lab\b/.test(location.search))localStorage.setItem("sangan:lab","1");on=on||localStorage.getItem("sangan:lab")==="1";}catch(e){}
+  if(on)document.documentElement.setAttribute("data-lab","");return on;})();
+let back=null,backJob=0,headphones=false;try{headphones=localStorage.getItem("sangan:hp")==="1";}catch(e){}
+$("#backHp").checked=headphones;$("#backHp").onchange=e=>{headphones=e.target.checked;try{localStorage.setItem("sangan:hp",headphones?"1":"0");}catch(x){}renderBack();};
+function renderBack(){const pg=(location.hash||"").slice(1);$("#backCard").hidden=!back||!["session","free"].includes(pg);$("#makeRoom").hidden=!!back;
+  $("#recBtn").textContent=T.on?"Stop listening":back?"Turn on the mic":"Recognize room sound";if(!back)return;
+  $("#backName").textContent=back.title+" · "+Math.round(back.bpm)+" BPM";$("#backBar").hidden=!!back.L;
+  $("#backHint").textContent=headphones?"The beat starts with your session and is mixed under your voice in the take.":"The beat starts with your session, out of this device. For a cleaner take, use headphones.";
+  $("#freeBtn").disabled=!T.on||!back.L;}
+function clearRhythm(){T.ready=false;T.fa=null;T.fbeat=null;T.fbpm=null;T.music=null;T.bad=0;if(T.live)T.soundFrom=T.live.nfp;}
+function setBack(b){back=b;lastBpm=null;clearRhythm();if(!b){backJob++;$("#bpm").innerHTML="– –<small>BPM</small>";}
+  if(T.on)T.msg(b?"Mic is on":"Listening…",b?"Your beat starts with the session.":"Hearing the room. Keep the music playing.");else if(b)T.msg("Mic is off","Turn on the mic so Sangan can follow and record you.");else T.msg("Not listening","Play music on a speaker, then tap Recognize room sound.");
+  renderBack();updateUI();}
+/* b = {song,seed} from the beat maker, to = "session" or "free" */
+async function useBeat(b,to){const job=++backJob;setBack({song:b.song,seed:b.seed,title:b.song.title,bpm:b.song.bpm});nav(to);listen();
+  try{await loadMaker();const r=await MAKER.render(b,p=>{if(job===backJob)$("#backFill").style.width=Math.round(p*100)+"%";});if(job!==backJob)return;Object.assign(back,r,{ref:voiceBand(r)});}
+  catch(e){console.error(e);if(job!==backJob)return;setBack(null);T.msg("Couldn't load your beat","Check your connection and try again. The room sound still works.");return;}
+  renderBack();updateUI();}
+function linkBeat(){const c=songs.find(x=>x.id===curSong);if(c){c.beat={song:back.song,seed:back.seed};storeSongs();}}
+$("#backOff").onclick=()=>setBack(null);$("#backEdit").onclick=()=>{const b=back;nav("make");loadMaker().then(()=>MAKER.edit(b)).catch(()=>{});};
+$("#backGo").onclick=()=>{if(!T.on){listen();return;}$(location.hash==="#free"?"#freeBtn":"#startBtn").click();};
+/* the button on the beat card says what is still missing: mic, beat, or nothing */
+function backGo(){if(!back)return;const b=$("#backGo"),free=location.hash==="#free",off=T.on&&$(free?"#freeBtn":"#startBtn").disabled,t=!T.on?"Turn on the mic":!back.L?"Getting your beat ready…":off?"Checking the mic…":free?"Start freestyle":"Start session";b.disabled=off;if(b.textContent!==t)b.textContent=t;}
+$("#makeRoom").onclick=()=>nav("make");$("#makeSong").onclick=()=>{if(ta.value.trim())saveSong(true);nav("make");};
+function startBack(){const ctx=T.ctx,S=session,buf=ctx.createBuffer(2,back.L.length,back.rate);buf.getChannelData(0).set(back.L);buf.getChannelData(1).set(back.R);
+  const out=ctx.createGain();out.gain.value=.9;out.connect(ctx.destination);const t0=ctx.currentTime+.2,lag=ctx.outputLatency||0;
+  S.back={buf,out,t0,next:t0,src:[],hp:headphones};T.fbpm=back.bpm;T.period=60/back.bpm;T.fa={clock:t0+lag,beat:0};T.fbeat=0;T.ready=true;feedBack();
+  /* on a speaker the beat itself makes the mic louder: let it settle before listening for a voice */
+  if(!headphones)S.chk=T.live.voc.length+Math.round(4/(HOP/SR));
+  if(S.free){S.b0=0;goLive();S.b0=0;$("#snote").textContent="Recording. Your beat is running.";}
+  else if(S.mode!=="tap")$("#snote").textContent="Your beat is running. Come in whenever you like and the lyrics follow.";}
+/* On a speaker, a sax or synth line in your own beat can look like a voice to the mic. The beat is known, so its sustained level in the
+   voice band is known too: whatever it rises above its usual level is taken off what the mic hears. Short drum hits are left alone. */
+function voiceBand(r){const n=r.L.length,rs=new Resampler(r.rate),ft=new Feat(),CH=16384;for(let i=0;i<n;i+=CH){const m=Math.min(n,i+CH),x=new Float32Array(m-i);for(let k=i;k<m;k++)x[k-i]=.5*(r.L[k]+r.R[k]);ft.push(rs.process(x));}
+  const v=ft.voc,F=v.length,lo=new Float32Array(F),ref=new Float32Array(F);for(let f=0;f<F;f++){let m=Infinity;for(let k=Math.max(0,f-3);k<=Math.min(F-1,f+3);k++)m=Math.min(m,v[k]);lo[f]=m;}
+  const med=Array.from(lo).sort((a,b)=>a-b)[F>>1]||0;for(let f=0;f<F;f++){let m=-Infinity;for(let k=Math.max(0,f-7);k<=Math.min(F-1,f+7);k++)m=Math.max(m,lo[k]);ref[f]=Math.max(0,m-med);}return ref;}
+function quietBeat(from){const v=T.live.voc,S=session.back,lat=.02+(T.ctx.outputLatency||0)+(T.ctx.baseLatency||0);
+  for(let f=from;f<v.length;f++){const p=T.t0+(f*HOP+N/2)/SR-S.t0-lat;if(p>=0)v[f]-=back.ref[Math.round((p%back.loop)*SR/HOP)]||0;}}
+function feedBack(){const B=session.back,ctx=T.ctx;while(B.next<ctx.currentTime+6){const q=ctx.createBufferSource();q.buffer=B.buf;q.connect(B.out);q.start(B.next);B.src.push(q);if(B.src.length>3)B.src.shift();B.next+=back.loop;}}
+function tickBack(){if(!session)return;if(session.back)feedBack();if(session.armed){if(session.mode!=="tap")checkVoice();}else if(!session.free&&session.mode==="beat")followVoice();}
+function stopBack(rec){const B=session.back,ctx=T.ctx;if(ctx){B.out.gain.setTargetAtTime(0,ctx.currentTime,.03);}setTimeout(()=>{B.src.forEach(q=>{try{q.stop();}catch(e){}});B.out.disconnect();},200);clearRhythm();lastBpm=null;
+  if(rec){rec.title=back.title;if(B.hp&&ctx)mixBack(rec,B.t0,.02+(ctx.outputLatency||0)+(ctx.baseLatency||0));}}
+/* lay the beat under the dry voice, shifted by the audio latency so both sit in time */
+function mixBack(rec,t0,lat){const v=pcm(rec),r=rec.rate,n=v.length,L=back.L,R=back.R,br=back.rate,loop=back.loop,st=[];
+  for(let i=0;i<n;i+=441){let m=0;for(let k=i;k<Math.min(n,i+441);k++)m=Math.max(m,Math.abs(v[k]));st.push(m);}st.sort((a,b)=>a-b);
+  const gv=clamp(.5/Math.max(.02,st[Math.floor(st.length*.97)]||0),.5,10),at=s=>{const x=s*br,j=Math.floor(x);if(j<0||j+1>=L.length)return 0;const f=x-j;return .5*((L[j]+R[j])*(1-f)+(L[j+1]+R[j+1])*f);};
+  const soft=x=>{const a=Math.abs(x);return a<.7?x:Math.sign(x)*(.7+.28*Math.tanh((a-.7)/.28));},out=new Float32Array(n),off=(rec.base??rec.t0)-t0-lat;
+  for(let i=0;i<n;i++){const p=off+i/r;let b=0;if(p>=0){const q=p%loop;b=at(q);if(p>=loop)b+=at(q+loop);}out[i]=soft(v[i]*gv+b*.9);}
+  rec.chunks=[out];rec.grid=[];for(let t=0;t<=n/r;t+=.5)rec.grid.push([t,(off+t)*back.bpm/60]);}
 /* ================= Take (auto-recorded session) ================= */
 let take=null;
 function pcm(rec){let n=0;for(const c of rec.chunks)n+=c.length;const out=new Float32Array(n);let o=0;for(const c of rec.chunks){out.set(c,o);o+=c.length;}return out;}
@@ -597,11 +666,11 @@ async function toMp3(x,rate){await loadLame();const enc=new lamejs.Mp3Encoder(1,
 const stamp=d=>{const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+"-"+p(d.getMinutes());};
 function showTake(rec,started){const x=pcm(rec);if(x.length<rec.rate){return;}
   if(!rec.grid||rec.grid.length<10){const d=x.length/rec.rate;rec.grid=[[0,0],[d,d*1.5]];rec.b0=0;}
-  if(take&&take.url)URL.revokeObjectURL(take.url);const wav=toWav(x,rec.rate);take={x,rate:rec.rate,grid:rec.grid,b0:rec.b0,wav,url:URL.createObjectURL(wav),name:"Sangan take "+stamp(started||new Date())};
+  if(take&&take.url)URL.revokeObjectURL(take.url);const wav=toWav(x,rec.rate);take={x,rate:rec.rate,grid:rec.grid,b0:rec.b0,wav,url:URL.createObjectURL(wav),name:(rec.title?rec.title+" take ":"Sangan take ")+stamp(started||new Date())};
   $("#takeAudio").src=take.url;const d=Math.round(x.length/rec.rate);$("#takeInfo").textContent=Math.floor(d/60)+":"+String(d%60).padStart(2,"0")+" recorded · "+take.name;
   const f=new File([wav],take.name+".wav",{type:"audio/wav"});$("#takeShare").hidden=!(navigator.canShare&&navigator.canShare({files:[f]}));
   $("#takeMsg").textContent="";$("#np").hidden=true;$("#st").hidden=true;$("#stList").textContent="";$("#npBtn").disabled=!(rec.grid&&rec.grid.length>10);$("#takeDel").textContent="Delete";$("#take").hidden=false;$("#take").scrollIntoView({behavior:"smooth",block:"start"});}
-function saveBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
+function saveBlob(blob,name){if(window.sanganSave)return window.sanganSave(blob,name);const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
 $("#takeWav").onclick=()=>{if(!take)return;saveBlob(take.wav,take.name+".wav");$("#takeMsg").textContent="Saved as WAV.";};
 $("#takeMp3").onclick=async()=>{if(!take)return;$("#takeMsg").textContent="Making the MP3…";try{if(!take.mp3)take.mp3=await toMp3(take.x,take.rate);saveBlob(take.mp3,take.name+".mp3");$("#takeMsg").textContent="Saved as MP3.";}
   catch(e){$("#takeMsg").textContent="The MP3 maker couldn't load. Check your connection, or save as WAV.";}};
@@ -704,18 +773,35 @@ $("#stBtn").onclick=async()=>{if(!take)return;if(take.stems){$("#st").hidden=!$(
     $("#takeMsg").textContent=/model/.test(String(e&&e.message))||e instanceof TypeError?"Couldn't download the stem model. Check your connection and try again.":"This device ran out of power for the stem splitter. It works best on a recent iPad or a computer, with short takes.";}
   finally{$("#stBtn").disabled=false;}};
 /* ================= Programs (home screen + router) ================= */
-const PROGS={home:{tag:"",show:["#hello"]},all:{tag:"Everything",show:["#progs"]},session:{tag:"Lyrics session",show:["#roomCard","#lyricsCard","#startBtn","#startHint"]},
+const PROGS={home:{tag:"",show:["#hello"]},make:{tag:"Make a beat",show:["#makeView"]},all:{tag:"Everything",show:["#progs"]},session:{tag:"Lyrics session",show:["#roomCard","#lyricsCard","#startBtn","#startHint"]},
   free:{tag:"Freestyle",show:["#roomCard","#freeBtn"]},beats:{tag:"Find a beat",show:["#beatCard"]},lyrics:{tag:"Lyrics library",show:["#lyricsCard"]},
   studio:{tag:"Studio",show:["#openCard"]}};
-const ALLV=["#hello","#progs","#roomCard","#lyricsCard","#startBtn","#startHint","#freeBtn","#beatCard","#openCard","#take","#noTake"];
-function route(){const k=(location.hash||"").slice(1),pg=PROGS[k]?k:"home",P=PROGS[pg];ALLV.forEach(id=>{$(id).hidden=!P.show.includes(id);});
-  if(pg==="session")updateUI();
+const ALLV=["#hello","#progs","#roomCard","#lyricsCard","#startBtn","#startHint","#freeBtn","#beatCard","#makeView","#backCard","#openCard","#take","#noTake"];
+function route(){const k=(location.hash||"").slice(1),pg=PROGS[k]&&(k!=="make"||LAB)?k:"home",P=PROGS[pg];ALLV.forEach(id=>{$(id).hidden=!P.show.includes(id);});
+  if(pg==="session")updateUI();renderBack();
+  if(pg==="make")openMaker();else if(window.MAKER)MAKER.leave();
   if(pg==="studio"){$("#take").hidden=!take;$("#noTake").hidden=!!take;}
   if(pg==="home"&&!homeShown){homeShown=true;hist=[];showStep("start");}if(pg!=="home")homeShown=false;
   $("#progTag").textContent=P.tag;$("#progTag").hidden=!P.tag;$("#backBtn").hidden=pg==="home";window.scrollTo(0,0);}
 window.addEventListener("hashchange",route);
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{location.hash="#"+b.dataset.go;});
 $("#backBtn").onclick=()=>{location.hash="";};
+/* ================= Make a beat (beat/): loaded the first time it is needed ================= */
+let makerJob=null;
+function loadMaker(){return makerJob||(makerJob=(async()=>{const add=(t,o)=>new Promise((ok,no)=>{const e=document.createElement(t);e.onload=ok;e.onerror=()=>no(new Error("load "+(o.src||o.href)));Object.assign(e,o);document.head.appendChild(e);});
+  await Promise.all([add("link",{rel:"stylesheet",href:"beat/maker.css"}),add("script",{src:"beat/engine.js"}),add("script",{src:"beat/hum.js"})]);
+  await add("script",{src:"beat/composer.js"});await add("script",{src:"beat/maker.js"});
+  MAKER.init($("#makeView"),{useBeat,loadLame,saveBlob,song:()=>{const s=lastSong();return s&&ta.value.trim()?s:null;},
+    openTake:(x,rate,bpm,name)=>{const d=x.length/rate,grid=[];for(let t=0;t<=d;t+=.5)grid.push([t,t*bpm/60]);showTake({chunks:[x],rate,grid,b0:0},new Date());if(take){take.name=name;$("#takeInfo").textContent=$("#takeInfo").textContent.replace(/· .*$/,"· "+name);}nav("studio");}});
+  })().catch(e=>{makerJob=null;throw e;}));}
+async function openMaker(){const v=$("#makeView");if(!window.MAKER)v.innerHTML='<p class="hint" style="text-align:center;padding:40px 0">Warming up the instruments…</p>';
+  try{await loadMaker();MAKER.enter();}catch(e){console.error(e);v.innerHTML='<p class="hint" style="text-align:center;padding:40px 0">The beat maker couldn\'t load. Check your connection and open it again.</p>';}}
+function makeWith(fn){nav("make");loadMaker().then(()=>fn(MAKER)).catch(()=>{});}
+$("#makeLike").onclick=()=>{const q=$("#beatQ").value.trim();makeWith(M=>M.create(q));};
+$("#takeBeat").onclick=()=>{const tk=take;if(tk)makeWith(M=>M.fromAudio(tk.x,tk.rate));};
+const myBeats=()=>{if(!LAB)return[];try{return(JSON.parse(localStorage.getItem("sangan:beats")||"[]")||[]).slice(0,3);}catch(e){return[];}};
+const beatAnswers=to=>myBeats().map(b=>({t:"My beat “"+b.song.title+"”",d:Math.round(b.song.bpm)+" BPM, plays right inside the session",run:()=>useBeat(b,to)}));
+const makeAnswer=(t,d)=>LAB?[{t,d,go:"make"}]:[];
 /* ================= Home: Sangan asks, you answer. At most three steps to any program. ================= */
 let homeShown=false,hist=[],curStep="start";
 const nav=k=>{if(location.hash==="#"+k)route();else location.hash="#"+k;};
@@ -726,11 +812,12 @@ function lastSong(){return songs.find(x=>x.id===curSong)||null;}
 function loadSong(x){curSong=x.id;ta.value=x.text;stitle.value=x.title;try{localStorage.setItem(KEY,ta.value);}catch(e){}storeSongs();renderSongs();}
 const STEPS={
   start:()=>{const g=greet(),ls=lastSong();return {say:g[0],sub:g[1],main:{t:"Let's go",go:"what"},
-    answers:ls?[{t:"Continue with “"+ls.title+"”",d:"Your last song, straight to the mic",run:()=>{loadSong(ls);nav("session");listen();}}]:[]};},
+    answers:ls?[{t:"Continue with “"+ls.title+"”",d:LAB&&ls.beat?"Your last song with its own beat":"Your last song, straight to the mic",run:()=>{loadSong(ls);if(LAB&&ls.beat)useBeat(ls.beat,"session");else{nav("session");listen();}}}]:[]};},
   what:()=>({say:"What are we doing?",answers:[
     {t:"Perform my lyrics",d:"Sangan shows your text and follows your flow",go:"text"},
     {t:"Freestyle",d:"Just rap or sing. Sangan records it and writes it down as notes",go:"beatFree"},
     {t:"Find a beat",d:"Pick a mood, Sangan finds free beats to play",go:"mood"},
+    ...makeAnswer("Make a beat","Say it, hum it or tap it, Sangan plays the band"),
     {t:"Listen back",d:"Your takes: save, share, notes and stems",run:()=>nav("studio")}]}),
   text:()=>({say:"Got your text?",answers:[
     {t:"Paste it",d:"Drop your lyrics in. They stay on this device",go:"paste"},
@@ -743,13 +830,21 @@ const STEPS={
     box.append(t,b);setTimeout(()=>t.focus(),300);}}),
   lib:()=>({say:"Which one?",answers:songs.slice(0,5).map(x=>({t:x.title,d:(parse(x.text).length||0)+" lines",run:()=>{loadSong(x);showStep("beat");}}))
     .concat(songs.length>5?[{t:"All my songs",d:"Open the full library",run:()=>nav("session")}]:[])}),
+  make:()=>({say:"What should it sound like?",answers:[
+    {t:"Describe it",d:"A style, a mood, an artist, a tempo",run:()=>makeWith(M=>M.focus())},
+    {t:"Hum a melody",d:"Sangan builds the whole beat around it",run:()=>makeWith(M=>M.hum())},
+    {t:"Surprise me",d:"One tap, one beat",run:()=>makeWith(M=>M.surprise())}]}),
   beat:()=>({say:"Beat playing?",sub:"Play it on any speaker near this device.",answers:[
-    {t:"Yes, listen",d:"Sangan listens through the mic and follows your voice",run:()=>{nav("session");listen();}},
-    {t:"No beat, just me",d:"A cappella. The lyrics still follow your voice",run:()=>{if(followMode==="beat"){followMode="voice";try{localStorage.setItem("sangan:follow","voice");}catch(e){}renderModes();}nav("session");listen();}},
-    {t:"Find a beat first",d:"Pick a mood and Sangan finds free beats",go:"mood"}]}),
+    ...(LAB&&lastSong()&&lastSong().beat?[{t:"The beat for this song",d:"“"+lastSong().beat.song.title+"”, plays right inside the session",run:()=>useBeat(lastSong().beat,"session")}]:beatAnswers("session").slice(0,1)),
+    {t:"Yes, listen",d:"Sangan listens through the mic and follows your voice",run:()=>{if(back)setBack(null);nav("session");listen();}},
+    {t:"No beat, just me",d:"A cappella. The lyrics still follow your voice",run:()=>{if(back)setBack(null);if(followMode==="beat"){followMode="voice";try{localStorage.setItem("sangan:follow","voice");}catch(e){}renderModes();}nav("session");listen();}},
+    {t:"Find a beat first",d:"Pick a mood and Sangan finds free beats",go:"mood"},
+    ...makeAnswer("Make a beat first","Say it, hum it or tap it")]}),
   beatFree:()=>({say:"Beat playing?",sub:"Play it on any speaker near this device.",answers:[
-    {t:"Yes, listen",d:"Sangan records your freestyle over it",run:()=>{nav("free");listen();}},
-    {t:"Find a beat first",d:"Pick a mood and Sangan finds free beats",go:"mood"}]}),
+    ...beatAnswers("free").slice(0,2),
+    {t:"Yes, listen",d:"Sangan records your freestyle over it",run:()=>{if(back)setBack(null);nav("free");listen();}},
+    {t:"Find a beat first",d:"Pick a mood and Sangan finds free beats",go:"mood"},
+    ...makeAnswer("Make a beat first","Say it, hum it or tap it")]}),
   mood:()=>({say:"What's the mood?",answers:[["Chill","Laid back, lo-fi, smooth"],["Hard","Trap, drill, heavy drums"],["Bouncy","Upbeat, club, afro"],["Dark","Moody, cinematic, minor keys"]]
     .map(([m,d])=>({t:m,d,run:()=>{nav("beats");$("#beatQ").value=m.toLowerCase();beatSearch();}}))
     .concat([{t:"Something else",d:"Type a genre, mood or artist",run:()=>{nav("beats");setTimeout(()=>$("#beatQ").focus(),350);}}])})
@@ -929,7 +1024,8 @@ function pulse(id){const els=document.querySelectorAll(id+" i");if(!T.ready||!T.
   const b=T.beats(),k=Math.floor(b),fr=b-k,q=((k-(session?session.b0:0))%4+4)%4;els.forEach((e,i)=>e.classList.toggle("on",i===q&&fr<0.35));}
 function frame(){
   if(T.on){$("#lvl").style.width=clamp((T.level+70)/60*100,0,100)+"%";drawScope();if(T.ready)updateUI();}
-  pulse("#pulseA");$("#freeBtn").disabled=!T.on;
+  pulse("#pulseA");$("#freeBtn").disabled=!T.on||(back&&!back.L)||(!!back&&!(T.live&&T.live.voc.length>=170));
+  backGo();
   if(!$("#hello").hidden){const bg=$("#being");bg.classList.toggle("listen",T.on);let kick=0;if(T.ready&&T.ctx){const fr=T.beats()%1;kick=fr<0?0:Math.max(0,1-fr*3);}bg.style.setProperty("--kick",kick.toFixed(3));}
   if(session){$("#sVoice").classList.toggle("on",voiceNow());$("#startNow").hidden=!(session.armed||session.hold);}
   if(session&&!session.free&&session.mode!=="beat")frameFollow();
@@ -962,7 +1058,7 @@ function frameFollow(){const S=session;pulse("#pulseB");if(S.armed&&S.mode==="vo
     const tgt=els[act];if(tgt){const vh=$("#viewport").clientHeight;$("#lines").style.transform="translateY("+(vh*0.38-tgt.offsetTop-tgt.offsetHeight/2)+"px)";}lastActive=key;}
   if(!S.armed&&els[act]){const tp=S.mode==="tap"||S.done?1:clamp(S.cnt/(0.9*lineNeed(act)),0,1);S.pv+=(tp-S.pv)*0.35;els[act].style.setProperty("--p",S.pv.toFixed(3));}}
 renderModes();
-window.__sangan={T,get session(){return session},get sylK(){return sylK},syl,parse,lang:t=>{hungarian=looksHungarian(t);english=!hungarian&&looksEnglish(t);}};
+window.__sangan={T,get back(){return back},get take(){return take},useBeat,get session(){return session},get sylK(){return sylK},syl,parse,lang:t=>{hungarian=looksHungarian(t);english=!hungarian&&looksEnglish(t);}};
 requestAnimationFrame(frame);
 })();
 </script>
